@@ -85,8 +85,9 @@ new GLTFLoader().load('3rd_children.glb', (gltf) => {
   model.traverse((o) => {
     if (o.isMesh) {
       const m = o.material;
-      o.material = new THREE.MeshToonMaterial({
-        map:m.map, gradientMap:grad, transparent:m.transparent, alphaTest:m.alphaTest,
+      // 와루도(UnlitWF)처럼 텍스처 색을 그대로: 조명 영향 없음
+      o.material = new THREE.MeshBasicMaterial({
+        map:m.map, transparent:m.transparent, alphaTest:m.alphaTest,
         side:m.side, depthWrite:m.depthWrite });
       if (o.morphTargetDictionary && 'eyeBlinkLeft' in o.morphTargetDictionary) morphMeshes.push(o);
       o.frustumCulled = false;
