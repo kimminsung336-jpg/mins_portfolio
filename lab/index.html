@@ -77,19 +77,21 @@ const grad = new THREE.DataTexture(new Uint8Array([150,150,150,255, 225,225,225,
 grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.needsUpdate = true;
 
 // 림라이트: 화면 기준 가장자리를 밝게 (눈 재질은 제외)
-const RIM = { on: false, color: new THREE.Color(0xfff4e8), strength: 0.35, power: 4.0, hair: 0.12 };
+// 툰 림: 가장자리 두께(width) 안쪽만 딱 끊기게. soft는 경계 블러 폭
+const RIM = { on: true, color: new THREE.Color(0xfff4e8), strength: 0.5, width: 0.28, soft: 0.015, hair: 0.18 };
 const NO_RIM = new Set(['eye','Pupil','Highlight','Alpha']);
 function addRim(mat, strength = RIM.strength) {
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.rimColor = { value: RIM.color };
     sh.uniforms.rimStrength = { value: strength };
-    sh.uniforms.rimPower = { value: RIM.power };
+    sh.uniforms.rimWidth = { value: RIM.width };
+    sh.uniforms.rimSoft = { value: RIM.soft };
     sh.vertexShader = 'varying vec3 vRimN;\nvarying vec3 vRimV;\n' + sh.vertexShader.replace(
       '#include <project_vertex>',
       '#include <project_vertex>\n  vRimN = normalize(transformedNormal);\n  vRimV = -mvPosition.xyz;');
-    sh.fragmentShader = 'uniform vec3 rimColor;\nuniform float rimStrength;\nuniform float rimPower;\nvarying vec3 vRimN;\nvarying vec3 vRimV;\n' + sh.fragmentShader.replace(
+    sh.fragmentShader = 'uniform vec3 rimColor;\nuniform float rimStrength;\nuniform float rimWidth;\nuniform float rimSoft;\nvarying vec3 vRimN;\nvarying vec3 vRimV;\n' + sh.fragmentShader.replace(
       '#include <opaque_fragment>',
-      '  float rimF = pow(1.0 - clamp(abs(dot(normalize(vRimN), normalize(vRimV))), 0.0, 1.0), rimPower);\n  outgoingLight += rimColor * rimF * rimStrength;\n#include <opaque_fragment>');
+      '  float rimE = 1.0 - clamp(abs(dot(normalize(vRimN), normalize(vRimV))), 0.0, 1.0);\n  float rimF = smoothstep(1.0 - rimWidth - rimSoft, 1.0 - rimWidth + rimSoft, rimE);\n  outgoingLight += rimColor * rimF * rimStrength;\n#include <opaque_fragment>');
   };
 }
 
