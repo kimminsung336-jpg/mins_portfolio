@@ -10,7 +10,8 @@
 <style>
   :root{ --bg:#2B2B2B; --text:#F5F5F5; --muted:#9A9A9A; --gold:#C9A227; }
   *{ box-sizing:border-box; margin:0; padding:0; }
-  html,body{ height:100%; background:var(--bg); color:var(--text);
+  html,body{ height:100%; color:var(--text);
+    background:radial-gradient(ellipse 60% 55% at 50% 42%, #3d3a35 0%, #2B2B2B 55%, #1d1d1d 100%);
     font-family:Pretendard,-apple-system,sans-serif; overflow:hidden; }
   #stage{ position:fixed; inset:0; touch-action:none; }
   header{ position:fixed; top:20px; left:24px; z-index:2; pointer-events:none; }
@@ -56,14 +57,13 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const stage = document.getElementById('stage');
-const renderer = new THREE.WebGLRenderer({ antialias:true, preserveDrawingBuffer:true });
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true, preserveDrawingBuffer:true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 stage.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x2B2B2B);
 const camera = new THREE.PerspectiveCamera(30, innerWidth/innerHeight, 0.05, 50);
 scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8278, 2.2));
 const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(1.5, 3, 2.5); scene.add(key);
@@ -91,6 +91,39 @@ function addRim(mat, strength = RIM.strength) {
       '#include <opaque_fragment>',
       '  float rimF = pow(1.0 - clamp(abs(dot(normalize(vRimN), normalize(vRimV))), 0.0, 1.0), rimPower);\n  outgoingLight += rimColor * rimF * rimStrength;\n#include <opaque_fragment>');
   };
+}
+
+// 바닥: 블렌더 뷰포트 같은 그리드(가장자리로 갈수록 사라짐) + 발밑 그림자
+function canvasTex(size, draw) {
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  draw(c.getContext('2d'), size);
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; return tx;
+}
+function addFloor(y, h) {
+  const grid = canvasTex(1024, (g, s) => {
+    const n = 16, step = s / n;
+    g.lineWidth = 2;
+    for (let i = 0; i <= n; i++) {
+      g.strokeStyle = i === n/2 ? 'rgba(201,162,39,.9)' : 'rgba(255,255,255,.35)';
+      g.beginPath(); g.moveTo(i*step, 0); g.lineTo(i*step, s); g.stroke();
+      g.beginPath(); g.moveTo(0, i*step); g.lineTo(s, i*step); g.stroke();
+    }
+    g.globalCompositeOperation = 'destination-in';
+    const r = g.createRadialGradient(s/2, s/2, 0, s/2, s/2, s/2);
+    r.addColorStop(0, 'rgba(0,0,0,.55)'); r.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = r; g.fillRect(0, 0, s, s);
+  });
+  const gridMesh = new THREE.Mesh(new THREE.PlaneGeometry(h*3, h*3),
+    new THREE.MeshBasicMaterial({ map:grid, transparent:true, depthWrite:false }));
+  gridMesh.rotation.x = -Math.PI/2; gridMesh.position.y = y + 0.001; scene.add(gridMesh);
+  const shadow = canvasTex(256, (g, s) => {
+    const r = g.createRadialGradient(s/2, s/2, 0, s/2, s/2, s/2);
+    r.addColorStop(0, 'rgba(0,0,0,.55)'); r.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = r; g.fillRect(0, 0, s, s);
+  });
+  const sh = new THREE.Mesh(new THREE.PlaneGeometry(h*0.45, h*0.3),
+    new THREE.MeshBasicMaterial({ map:shadow, transparent:true, depthWrite:false }));
+  sh.rotation.x = -Math.PI/2; sh.position.y = y + 0.002; scene.add(sh);
 }
 
 const morphMeshes = [];
@@ -131,6 +164,7 @@ new GLTFLoader().load('3rd_children.glb', (gltf) => {
 
   const box = new THREE.Box3().setFromObject(model);
   const h = box.max.y - box.min.y, faceY = box.max.y - h*0.1;
+  addFloor(box.min.y, h);
   controls.target.set(0, faceY - h*0.12, 0);
   const fit = h*1.15*Math.max(1, 0.75/camera.aspect);
   camera.position.set(0, faceY, fit);
