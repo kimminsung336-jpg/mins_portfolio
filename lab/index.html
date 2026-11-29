@@ -74,6 +74,7 @@ const MODELS = {
     file: '3rd_children.glb', title: '3rd_children',
     head: 'Head',
     hide: ['brazer', 'pants'],                           // 와루도에서도 꺼둔 메쉬
+    baseMorph: { heel: 1 },                              // Unity 프리팹 기본값: 발을 하이힐 모양으로
     lowerArms: [['UpperArm_L', -1.05], ['UpperArm_R', 1.05]], // T포즈 → 팔 내리기
     breath: [['Spine', .4], ['Chest', .6]],              // 계층형 리그: 척추만 움직이면 위가 따라옴
     faces: {
@@ -95,7 +96,7 @@ const MODELS = {
   chariot: {
     file: 'chariot.glb', title: 'Chariot Moriarty',
     head: 'head.x',
-    hide: [], lowerArms: [],
+    hide: [], lowerArms: [], baseMorph: {},
     // ARP 내보내기라 본 계층이 풀려 있음 → 상체 루트 본들을 같은 양만큼 함께 올린다
     breath: [['spine_02.x', .4], ['spine_03.x', 1], ['head.x', 1],
              ['arm_stretch.l', 1], ['arm_stretch.r', 1], ['forearm_stretch.l', 1], ['forearm_stretch.r', 1],
@@ -359,7 +360,7 @@ renderer.setAnimationLoop(() => {
   for (const m of morphMeshes) {
     const d = m.morphTargetDictionary, inf = m.morphTargetInfluences;
     for (const k in d) {
-      let goal = face[k] || 0;
+      let goal = face[k] ?? M.baseMorph[k] ?? 0;
       if (k in eyeGoal && !eyesLocked) goal = Math.max(goal, eyeGoal[k]);
       if (k === 'eyeBlinkLeft' || k === 'eyeBlinkRight') goal = Math.max(goal, blink);
       const rate = k.startsWith('eyeBlink') ? 1 : dt*10;
