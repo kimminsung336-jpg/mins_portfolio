@@ -48,7 +48,6 @@
   <button data-face="surprise">놀람</button>
   <button data-face="pout">삐침</button>
   <button data-face="excited">신남</button>
-  <button id="rimBtn" class="on">림</button>
 </div>
 <div id="loading">LOADING 0%</div>
 
@@ -79,7 +78,7 @@ grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.needsUpdate = true;
 
 // 림라이트: 화면 기준 가장자리를 밝게 (눈 재질은 제외)
 // 툰 림: 가장자리 두께(width) 안쪽만 딱 끊기게. soft는 경계 블러 폭
-const RIM = { on: true, color: new THREE.Color(0xfff4e8), strength: 0.6, width: 0.3, soft: 0.015, hair: 0.28 };
+const RIM = { on: false, color: new THREE.Color(0xfff4e8), strength: 0.6, width: 0.3, soft: 0.015, hair: 0.28 };
 const NO_RIM = new Set(['eye','Pupil','Highlight','Alpha']);
 const rimUniforms = [];
 function addRim(mat, strength = RIM.strength) {
@@ -198,7 +197,7 @@ document.querySelectorAll('#faces button[data-face]').forEach((b) => b.addEventL
 
 // 림 켜기/끄기 비교
 let rimOn = true;
-document.getElementById('rimBtn').addEventListener('click', (e) => {
+document.getElementById('rimBtn')?.addEventListener('click', (e) => {
   rimOn = !rimOn; e.currentTarget.classList.toggle('on', rimOn);
   rimUniforms.forEach((u) => u.value = rimOn ? u.base : 0);
 });
