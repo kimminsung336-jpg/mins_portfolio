@@ -39,6 +39,8 @@
   body.embed header, body.embed nav{ display:none; }
   body.embed #faces{ bottom:16px; }
   body.embed #stage{ touch-action:pan-y; }
+  /* 좁은 칸(모바일 좌우 배치)에선 표정 버튼을 숨기고 터치 반응만 */
+  @media (max-width:420px){ body.embed #faces{ display:none; } }
 </style>
 <script type="importmap">
 { "imports": {

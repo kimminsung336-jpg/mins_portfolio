@@ -220,28 +220,27 @@
   /* ---------- SKILLS (깊은 다크, More Works에서 이어짐) ---------- */
 
   /* ── Touchable Characters ── */
-  #characters{background:radial-gradient(ellipse 55% 60% at 32% 55%, #5d574e 0%, #4A4D54 70%);}
+  #characters{background:radial-gradient(ellipse 70% 60% at 50% 55%, #5d574e 0%, #4A4D54 70%);}
   #characters .lbl{color:var(--gold);}
-  .tc-wrap{margin-top:40px; display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:clamp(24px,4vw,64px); align-items:center;}
-  .tc-stage{position:relative; aspect-ratio:4/5; max-height:78vh; width:100%; border-radius:18px; overflow:hidden;
+  .tc-hint{margin-top:12px; font-size:14px; color:rgba(245,240,232,.6);}
+  .tc-pair{margin-top:40px; display:grid; grid-template-columns:1fr 1fr; gap:clamp(12px,3vw,48px);}
+  .tc-item{margin:0;}
+  .tc-stage{position:relative; aspect-ratio:3/4; max-height:80vh; width:100%; border-radius:18px; overflow:hidden;
     background:rgba(0,0,0,.12); border:1px solid rgba(245,240,232,.10);}
   .tc-stage iframe{position:absolute; inset:0; width:100%; height:100%; border:0; display:block;}
   .tc-poster{position:absolute; inset:0; display:grid; place-items:center; color:rgba(245,240,232,.5);
     font-size:13px; letter-spacing:.14em; pointer-events:none; transition:opacity .4s;}
   .tc-stage.loaded .tc-poster{opacity:0;}
-  .tc-tabs{display:inline-flex; gap:4px; padding:4px; border-radius:999px; background:rgba(255,255,255,.06);
-    border:1px solid rgba(245,240,232,.14);}
-  .tc-tabs button{font:inherit; font-size:13px; color:#D8CFC4; background:none; border:0; padding:8px 16px;
-    border-radius:999px; cursor:pointer; white-space:nowrap;}
-  .tc-tabs button.on{background:rgba(201,162,39,.18); color:var(--gold);}
-  .tc-name{margin-top:28px; font-size:clamp(26px,3vw,40px); font-weight:900; color:#F5F0E8; letter-spacing:-.01em;}
-  .tc-desc{margin-top:14px; font-size:16px; line-height:1.8; color:#D8CFC4; max-width:440px;}
-  .tc-spec{list-style:none; margin-top:28px; border-top:1px solid rgba(245,240,232,.14);}
-  .tc-spec li{display:flex; justify-content:space-between; gap:16px; padding:12px 0;
+  .tc-name{margin-top:22px; font-size:clamp(20px,2.4vw,32px); font-weight:900; color:#F5F0E8; letter-spacing:-.01em;}
+  .tc-desc{margin-top:10px; font-size:15px; line-height:1.75; color:#D8CFC4; max-width:520px;}
+  .tc-spec{list-style:none; margin-top:20px; border-top:1px solid rgba(245,240,232,.14); max-width:520px;}
+  .tc-spec li{display:flex; justify-content:space-between; gap:16px; padding:10px 0;
     border-bottom:1px solid rgba(245,240,232,.10); font-size:14px; color:#F5F0E8;}
   .tc-spec li span{color:rgba(245,240,232,.55); letter-spacing:.12em; text-transform:uppercase; font-size:12px;}
-  .tc-hint{margin-top:24px; font-size:13px; color:rgba(245,240,232,.55);}
-  @media (max-width:860px){ .tc-wrap{grid-template-columns:1fr;} .tc-stage{aspect-ratio:3/4; max-height:70vh;} }
+  @media (max-width:640px){
+    .tc-stage{aspect-ratio:1/2; border-radius:14px;}
+    .tc-name{font-size:17px;} .tc-desc{font-size:13px;} .tc-spec li{font-size:12px; flex-direction:column; gap:2px;}
+  }
   #skills{background:linear-gradient(180deg, #4A4D54 0%, #2A2C30 45%, #1A1A1A 100%);}
   #skills .lbl{color:var(--gold);}
   .skill-rows{margin-top:56px; display:flex; flex-direction:column; gap:8px;}
@@ -465,21 +464,24 @@
 <section id="characters" class="block">
   <div class="pad reveal">
     <span class="lbl">Touchable Characters</span>
-    <div class="tc-wrap">
-      <div class="tc-stage" id="tcStage">
-        <iframe id="tcFrame" title="3D 캐릭터 뷰어" loading="lazy" allow="fullscreen"></iframe>
-        <div class="tc-poster">LOADING</div>
-      </div>
-      <div class="tc-side">
-        <div class="tc-tabs" id="tcTabs">
-          <button data-m="chariot" class="on">Chariot Moriarty</button>
-          <button data-m="third">3rd_children</button>
-        </div>
-        <h3 class="tc-name" id="tcName"></h3>
-        <p class="tc-desc" id="tcDesc"></p>
-        <ul class="tc-spec" id="tcSpec"></ul>
-        <p class="tc-hint">드래그해서 돌려보고, 톡 건드려 보세요.</p>
-      </div>
+    <p class="tc-hint">드래그해서 돌려보고, 톡 건드려 보세요.</p>
+    <div class="tc-pair">
+      <figure class="tc-item">
+        <div class="tc-stage"><iframe data-src="lab/?embed=1&amp;m=chariot" title="Chariot Moriarty 3D"></iframe><div class="tc-poster">LOADING</div></div>
+        <figcaption>
+          <h3 class="tc-name">Chariot Moriarty</h3>
+          <p class="tc-desc">졸업 작품 IP의 주인공. 영상에 쓰던 모델에 표정을 연결하고, 웹에서도 돌아가게 옮겼다.</p>
+          <ul class="tc-spec"><li><span>Rig</span>Auto-Rig Pro</li><li><span>Face</span>ARKit 52 + MMD 표정</li><li><span>Web</span>2.9MB · 원본 19.5MB</li></ul>
+        </figcaption>
+      </figure>
+      <figure class="tc-item">
+        <div class="tc-stage"><iframe data-src="lab/?embed=1&amp;m=third" title="3rd_children 3D"></iframe><div class="tc-poster">LOADING</div></div>
+        <figcaption>
+          <h3 class="tc-name">3rd_children</h3>
+          <p class="tc-desc">와루도 방송용으로 만든 아바타. 아이폰 페이스 트래킹용 표정을 그대로 웹에서 쓴다.</p>
+          <ul class="tc-spec"><li><span>Made in</span>Blender</li><li><span>Face</span>ARKit 52</li><li><span>Web</span>2.7MB · 와루도 빌드 413MB</li></ul>
+        </figcaption>
+      </figure>
     </div>
   </div>
 </section>
@@ -834,32 +836,15 @@ document.querySelectorAll('.reveal').forEach(el=> io.observe(el));
 
 </script>
 <script>
-// ── Touchable Characters: 화면에 가까워지면 그때 3D 로드 ──
+// ── Touchable Characters: 섹션이 가까워지면 두 캐릭터 동시 로드 ──
 (function(){
-  const stage = document.getElementById('tcStage'); if(!stage) return;
-  const frame = document.getElementById('tcFrame');
-  const DATA = {
-    chariot: { name:'Chariot Moriarty',
-      desc:'졸업 작품 IP의 주인공. 영상에 쓰던 모델에 표정을 연결하고, 웹에서도 돌아가게 옮겼다.',
-      spec:[['Rig','Auto-Rig Pro'],['Face','ARKit 52 + MMD 표정'],['Web','2.9MB · 원본 19.5MB']] },
-    third: { name:'3rd_children',
-      desc:'와루도 방송용으로 만든 아바타. 아이폰 페이스 트래킹용 표정을 그대로 웹에서 쓴다.',
-      spec:[['Made in','Blender'],['Face','ARKit 52'],['Web','2.7MB · 와루도 빌드 413MB']] },
-  };
-  let cur = 'chariot', started = false;
-  function show(m){
-    cur = m; const d = DATA[m];
-    document.getElementById('tcName').textContent = d.name;
-    document.getElementById('tcDesc').textContent = d.desc;
-    document.getElementById('tcSpec').innerHTML = d.spec.map(([k,v])=>'<li><span>'+k+'</span>'+v+'</li>').join('');
-    document.querySelectorAll('#tcTabs button').forEach(b=>b.classList.toggle('on', b.dataset.m===m));
-    if(started){ stage.classList.remove('loaded'); frame.src = 'lab/?embed=1&m='+m; }
-  }
-  frame.addEventListener('load', ()=>{ if(frame.src) stage.classList.add('loaded'); });
-  document.querySelectorAll('#tcTabs button').forEach(b=>b.addEventListener('click', ()=>show(b.dataset.m)));
-  show(cur);
-  new IntersectionObserver((es, ob)=>{ if(es[0].isIntersecting){ started = true; frame.src = 'lab/?embed=1&m='+cur; ob.disconnect(); } },
-    { rootMargin:'300px 0px' }).observe(stage);
+  const stages = document.querySelectorAll('#characters .tc-stage'); if(!stages.length) return;
+  stages.forEach(st => { const f = st.querySelector('iframe'); f.addEventListener('load', ()=>{ if(f.src) st.classList.add('loaded'); }); });
+  new IntersectionObserver((es, ob)=>{
+    if(!es.some(e=>e.isIntersecting)) return;
+    stages.forEach(st => { const f = st.querySelector('iframe'); f.src = f.dataset.src; });
+    ob.disconnect();
+  }, { rootMargin:'300px 0px' }).observe(document.getElementById('characters'));
 })();
 </script>
 </body>
