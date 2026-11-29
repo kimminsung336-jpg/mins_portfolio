@@ -34,6 +34,11 @@
   #loading{ position:fixed; inset:0; display:grid; place-items:center;
     color:var(--muted); font-size:13px; letter-spacing:.1em; z-index:3; }
   @media (max-width:560px){ header{ top:70px; } nav{ left:50%; right:auto; transform:translateX(-50%); } }
+  /* 메인 페이지에 iframe으로 끼울 때 */
+  body.embed{ background:transparent; }
+  body.embed header, body.embed nav{ display:none; }
+  body.embed #faces{ bottom:16px; }
+  body.embed #stage{ touch-action:pan-y; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -115,6 +120,8 @@ const MODELS = {
 const params = new URLSearchParams(location.search);
 const KEY = MODELS[params.get('m')] ? params.get('m') : 'third';
 const M = MODELS[KEY];
+const EMBED = params.has('embed');
+if (EMBED) document.body.classList.add('embed');
 document.getElementById('title').textContent = M.title;
 document.title = `lab — ${M.title}`;
 document.querySelectorAll('nav a').forEach((a) => a.classList.toggle('on', a.dataset.m === KEY));
@@ -132,6 +139,12 @@ const camera = new THREE.PerspectiveCamera(30, innerWidth/innerHeight, 0.05, 50)
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true; controls.enablePan = false;
 controls.minPolarAngle = Math.PI*0.25; controls.maxPolarAngle = Math.PI*0.6;
+if (EMBED) {
+  // 페이지 스크롤을 뺏지 않게: 휠 줌 끄고, 좌우 회전만, 세로 스와이프는 페이지 스크롤로
+  controls.enableZoom = false;
+  controls.minPolarAngle = controls.maxPolarAngle = Math.PI*0.47;
+  renderer.domElement.style.touchAction = 'pan-y';
+}
 
 // 바닥: 블렌더 뷰포트 같은 그리드(가장자리로 갈수록 사라짐) + 발밑 그림자
 function canvasTex(size, draw) {
