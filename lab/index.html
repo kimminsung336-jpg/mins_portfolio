@@ -77,7 +77,7 @@ const grad = new THREE.DataTexture(new Uint8Array([150,150,150,255, 225,225,225,
 grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.needsUpdate = true;
 
 // 림라이트: 화면 기준 가장자리를 밝게 (눈 재질은 제외)
-const RIM = { color: new THREE.Color(0xfff4e8), strength: 0.35, power: 4.0, hair: 0.12 };
+const RIM = { on: false, color: new THREE.Color(0xfff4e8), strength: 0.35, power: 4.0, hair: 0.12 };
 const NO_RIM = new Set(['eye','Pupil','Highlight','Alpha']);
 function addRim(mat, strength = RIM.strength) {
   mat.onBeforeCompile = (sh) => {
@@ -106,7 +106,7 @@ new GLTFLoader().load('3rd_children.glb', (gltf) => {
       o.material = new THREE.MeshBasicMaterial({
         map:m.map, transparent:m.transparent, alphaTest:m.alphaTest,
         side:m.side, depthWrite:m.depthWrite });
-      if (!NO_RIM.has(m.name)) addRim(o.material, m.name === 'Hair' ? RIM.hair : RIM.strength);
+      if (RIM.on && !NO_RIM.has(m.name)) addRim(o.material, m.name === 'Hair' ? RIM.hair : RIM.strength);
       if (o.morphTargetDictionary && 'eyeBlinkLeft' in o.morphTargetDictionary) morphMeshes.push(o);
       o.frustumCulled = false;
     }
