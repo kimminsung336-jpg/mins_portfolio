@@ -149,22 +149,21 @@ let headYaw = 0, headPitch = 0;
 const clamp = (v, a) => Math.max(-a, Math.min(a, v));
 function updateGaze(dt, t) {
   headBone.getWorldPosition(headPos);
-  // 포인터가 가리키는 지점(머리 깊이의 평면 위)을 시선 목표로
-  ndc.copy(headPos).project(camera);
-  gazeTarget.set(look.x, look.y, ndc.z).unproject(camera);
-  const d = gazeTarget.sub(headPos);
-  const yaw = Math.atan2(d.x, d.z), pitch = Math.atan2(d.y, Math.hypot(d.x, d.z));
-  const behind = Math.abs(yaw) > 2.2; // 등 뒤에서 보면 정면으로 복귀
-  const ty = behind ? 0 : clamp(yaw, 1.1), tp = behind ? 0 : clamp(pitch, 0.6);
-  // 고개: 전체 각도의 절반, 느리게
-  const k = 1 - Math.exp(-dt*2.5);
-  headYaw += (clamp(ty*0.3, 0.3) - headYaw) * k;
-  headPitch += (clamp(tp*0.25, 0.15) - headPitch) * k;
+  // 카메라 방향(드래그로 돌린 각도) + 포인터 위치를 선형으로 더한다
+  const c = camera.position.clone().sub(headPos);
+  const camYaw = Math.atan2(c.x, c.z), camPitch = Math.atan2(c.y, Math.hypot(c.x, c.z));
+  const behind = Math.abs(camYaw) > 2.2; // 등 뒤에서 보면 정면으로 복귀
+  const ty = behind ? 0 : clamp(camYaw + look.x*0.55, 1.1);
+  const tp = behind ? 0 : clamp(camPitch + look.y*0.4, 0.6);
+  // 고개: 절반만, 부드럽게
+  const k = 1 - Math.exp(-dt*3);
+  headYaw += (clamp(ty*0.5, 0.45) - headYaw) * k;
+  headPitch += (clamp(tp*0.45, 0.25) - headPitch) * k;
   tmpE.set(-headPitch + Math.sin(t*0.8)*0.015, headYaw, Math.sin(t*0.6)*0.02, 'YXZ');
   tmpQ.setFromEuler(tmpE).multiply(headRestW);
   headBone.quaternion.copy(headParentW.clone().invert().multiply(tmpQ));
-  // 눈: 고개가 못 따라간 나머지 각도를 즉시
-  const ey = clamp((ty - headYaw) / 0.45, 1), ep = clamp((tp - headPitch) / 0.3, 1);
+  // 눈: 고개가 못 따라간 나머지
+  const ey = clamp((ty - headYaw) / 0.6, 1), ep = clamp((tp - headPitch) / 0.45, 1);
   eyeGoal.eyeLookOutLeft = Math.max(0, ey);  eyeGoal.eyeLookInRight = Math.max(0, ey);
   eyeGoal.eyeLookInLeft = Math.max(0, -ey);  eyeGoal.eyeLookOutRight = Math.max(0, -ey);
   eyeGoal.eyeLookUpLeft = eyeGoal.eyeLookUpRight = Math.max(0, ep);
