@@ -113,6 +113,8 @@ new GLTFLoader().load('3rd_children.glb', (gltf) => {
     if (o.isBone && o.name === 'Head') headBone = o;
     if (o.isBone && o.name === 'Neck') neckBone = o;
   });
+  // 와루도에서도 꺼져 있던 블레이저·바지 메쉬: 셔츠 밖으로 삐져나와서 숨김
+  ['brazer','pants'].forEach((n) => { const o = model.getObjectByName(n); if (o) o.visible = false; });
   scene.add(model);
   model.updateMatrixWorld(true);
 
@@ -125,7 +127,7 @@ new GLTFLoader().load('3rd_children.glb', (gltf) => {
     b.quaternion.copy(pw.invert().multiply(q.multiply(bw)));
     model.updateMatrixWorld(true);
   };
-  lower('UpperArm_L', -1.2); lower('UpperArm_R', 1.2);
+  lower('UpperArm_L', -1.05); lower('UpperArm_R', 1.05);
 
   const box = new THREE.Box3().setFromObject(model);
   const h = box.max.y - box.min.y, faceY = box.max.y - h*0.1;
