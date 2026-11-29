@@ -28,6 +28,9 @@
     border:1px solid rgba(255,255,255,.18); border-radius:999px;
     padding:9px 16px; font:inherit; font-size:13px; cursor:pointer; white-space:nowrap; }
   #faces button.on{ border-color:var(--gold); color:var(--gold); }
+  .ring{ position:fixed; width:14px; height:14px; margin:-7px 0 0 -7px; border:2px solid var(--gold);
+    border-radius:50%; pointer-events:none; z-index:4; animation:ring .6s ease-out forwards; }
+  @keyframes ring{ to{ transform:scale(4); opacity:0; } }
   #loading{ position:fixed; inset:0; display:grid; place-items:center;
     color:var(--muted); font-size:13px; letter-spacing:.1em; z-index:3; }
   @media (max-width:560px){ header{ top:70px; } nav{ left:50%; right:auto; transform:translateX(-50%); } }
@@ -48,7 +51,7 @@
 <header>
   <small>LAB · TOUCHABLE</small>
   <h1 id="title"></h1>
-  <p>드래그해서 돌려보고, 표정을 눌러보세요.</p>
+  <p>드래그해서 돌려보고, 톡 건드려 보세요.</p>
 </header>
 <div id="faces"></div>
 <div id="loading">LOADING 0%</div>
@@ -77,6 +80,12 @@ const MODELS = {
       excited: ['신남', { starEye:1, mouthSmileLeft:1, mouthSmileRight:1, jawOpen:.35, browInnerUp:.5, browOuterUpLeft:.6, browOuterUpRight:.6 }],
     },
     lockEyes: ['starEye'],
+    react: {
+      pat:  { eyeBlinkLeft:1, eyeBlinkRight:1, mouthSmileLeft:.9, mouthSmileRight:.9, cheekSquintLeft:.6, cheekSquintRight:.6, _lock:1 },
+      poke: { jawOpen:.45, eyeWideLeft:1, eyeWideRight:1, browInnerUp:1, browOuterUpLeft:.8, browOuterUpRight:.8, mouthFunnel:.3 },
+      body: SMILE,
+      spam: { mouthPucker:1, browDownLeft:.8, browDownRight:.8, cheekPuff:.7, mouthFrownLeft:.5, mouthFrownRight:.5 },
+    },
   },
   chariot: {
     file: 'chariot.glb', title: 'Chariot Moriarty',
@@ -95,6 +104,12 @@ const MODELS = {
       excited: ['신남', { mmd_pupilLarge:1, mouthSmileLeft:1, mouthSmileRight:1, jawOpen:.35, mmd_smileBrows:.8 }],
     },
     lockEyes: [],
+    react: {
+      pat:  { mmd_laughEyes:1, mouthSmileLeft:.9, mouthSmileRight:.9, mmd_smileBrows:.7, _lock:1 },
+      poke: { mmd_surprised:1, jawOpen:.45, browInnerUp:1, mmd_pupilSmall:.6, mouthFunnel:.3 },
+      body: { ...SMILE, mmd_smileBrows:.7 },
+      spam: { mouthPucker:1, mmd_angry:.8, cheekPuff:.7, mouthFrownLeft:.5, mouthFrownRight:.5 },
+    },
   },
 };
 const params = new URLSearchParams(location.search);
@@ -167,6 +182,7 @@ if (params.has('face') && M.faces[params.get('face')]) target = M.faces[params.g
 
 // ── 로드 ───────────────────────────────────────────────────
 const morphMeshes = [];
+const touchables = [];
 let headBone = null, headRestW = null, headParentW = null;
 const breathBones = [];   // { bone, rest, w, parentInvQ }
 let height = 1.6;
@@ -192,6 +208,7 @@ loader.load(M.file, (gltf) => {
   M.hide.forEach((n) => { const o = find(n); if (o) o.visible = false; });
   scene.add(model);
   model.updateMatrixWorld(true);
+  model.traverse((o) => { if (o.isMesh && o.visible) touchables.push(o); });
 
   M.lowerArms.forEach(([name, ang]) => {
     const b = find(name); if (!b) return;
@@ -211,7 +228,7 @@ loader.load(M.file, (gltf) => {
   // 머리 꼭대기: 메쉬 박스 위쪽(머리카락 포함), 이상값이면 머리 본 기준으로
   const boxTop = new THREE.Box3().setFromObject(model).max.y;
   const top = (boxTop > headY && boxTop < headY + (headY - floorY) * 0.35) ? boxTop : headY + (headY - floorY) * 0.13;
-  height = top - floorY;
+  height = top - floorY; topY = top;
   const h = height, faceY = headY + (top - headY) * 0.3;
   addFloor(floorY, h);
   controls.target.set(0, faceY - h*0.14, 0);
@@ -245,6 +262,44 @@ function updateBreath(t) {
   return s;
 }
 
+// ── 건드리면 반응 ───────────────────────────────────────────
+let react = null, reactUntil = 0, topY = 0;
+const recoil = { pitch:0, yaw:0, roll:0 }, recoilGoal = { pitch:0, yaw:0, roll:0 };
+const taps = [];
+const ray = new THREE.Raycaster(), ndc2 = new THREE.Vector2();
+let down = null;
+renderer.domElement.addEventListener('pointerdown', (e) => { down = { x:e.clientX, y:e.clientY, t:performance.now() }; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!down || !headBone) return;
+  const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), dur = performance.now() - down.t;
+  down = null;
+  if (moved > 6 || dur > 350) return;          // 드래그는 반응 안 함
+  ndc2.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight*2-1));
+  ray.setFromCamera(ndc2, camera);
+  const hit = ray.intersectObjects(touchables, false)[0];
+  if (!hit) return;
+  const ring = document.createElement('div'); ring.className = 'ring';
+  ring.style.left = e.clientX + 'px'; ring.style.top = e.clientY + 'px';
+  document.body.appendChild(ring); setTimeout(() => ring.remove(), 650);
+
+  const now = clock.elapsedTime;
+  taps.push(now); while (taps.length && now - taps[0] > 2) taps.shift();
+  const hp = headBone.getWorldPosition(new THREE.Vector3());
+  const local = hit.point.clone().sub(hp);
+  const headTop = hp.y + (topY - hp.y) * 0.55;
+  let kind;
+  if (taps.length >= 4) kind = 'spam';
+  else if (hit.point.y > headTop) kind = 'pat';
+  else if (hit.point.y > hp.y - (topY - hp.y) * 0.1) kind = 'poke';
+  else kind = 'body';
+  react = M.react[kind]; reactUntil = now + (kind === 'spam' ? 2 : 1.2);
+  // 맞은 반대쪽으로 살짝 젖혀짐 / 쓰다듬으면 고개 숙임
+  const side = Math.sign(local.x) || 1;
+  const g = { pat:{ pitch:.12, yaw:0, roll:side*.05 }, poke:{ pitch:-.06, yaw:-side*.12, roll:-side*.08 },
+              body:{ pitch:-.04, yaw:0, roll:0 }, spam:{ pitch:.05, yaw:side*.18, roll:0 } }[kind]; // 삐치면 고개 돌림
+  Object.assign(recoilGoal, g);
+});
+
 // ── 자동 깜빡임 ─────────────────────────────────────────────
 let blink = 0, nextBlink = 1.5, blinkT = -1;
 
@@ -265,7 +320,9 @@ function updateGaze(dt, t, breath) {
   headYaw += (clamp(ty*0.5, 0.45) - headYaw) * k;
   headPitch += (clamp(tp*0.45, 0.25) - headPitch) * k;
   // 숨 들이쉴 때 고개가 아주 살짝 들림
-  tmpE.set(-headPitch - breath*0.012 + Math.sin(t*0.8)*0.01, headYaw, Math.sin(t*0.6)*0.015, 'YXZ');
+  const rk = 1 - Math.exp(-dt*7);   // 반응 중엔 목표 각도, 끝나면 0으로
+  for (const k in recoil) recoil[k] += ((t < reactUntil ? recoilGoal[k] : 0) - recoil[k]) * rk;
+  tmpE.set(-headPitch - breath*0.012 + Math.sin(t*0.8)*0.01 + recoil.pitch, headYaw + recoil.yaw, Math.sin(t*0.6)*0.015 + recoil.roll, 'YXZ');
   tmpQ.setFromEuler(tmpE).multiply(headRestW);
   headBone.quaternion.copy(headParentW.clone().invert().multiply(tmpQ));
   const ey = clamp((ty - headYaw) / 0.6, 1), ep = clamp((tp - headPitch) / 0.45, 1);
@@ -284,11 +341,12 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
   if (t > nextBlink && blinkT < 0) blinkT = 0;
   if (blinkT >= 0) { blinkT += dt; blink = Math.sin(Math.min(blinkT/0.16,1)*Math.PI); if (blinkT > 0.16) { blinkT = -1; blink = 0; nextBlink = t + 2 + Math.random()*3; } }
-  const eyesLocked = M.lockEyes.some((k) => target[k]);
+  const face = (react && t < reactUntil) ? react : target;
+  const eyesLocked = face._lock || M.lockEyes.some((k) => face[k]);
   for (const m of morphMeshes) {
     const d = m.morphTargetDictionary, inf = m.morphTargetInfluences;
     for (const k in d) {
-      let goal = target[k] || 0;
+      let goal = face[k] || 0;
       if (k in eyeGoal && !eyesLocked) goal = Math.max(goal, eyeGoal[k]);
       if (k === 'eyeBlinkLeft' || k === 'eyeBlinkRight') goal = Math.max(goal, blink);
       const rate = k.startsWith('eyeBlink') ? 1 : dt*10;
