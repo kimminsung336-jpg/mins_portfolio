@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>lab — 3rd_children</title>
+<link rel="stylesheet" crossorigin
+  href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+<style>
+  :root{ --bg:#2B2B2B; --text:#F5F5F5; --muted:#9A9A9A; --gold:#C9A227; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ height:100%; background:var(--bg); color:var(--text);
+    font-family:Pretendard,-apple-system,sans-serif; overflow:hidden; }
+  #stage{ position:fixed; inset:0; touch-action:none; }
+  header{ position:fixed; top:20px; left:24px; z-index:2; pointer-events:none; }
+  header small{ color:var(--gold); letter-spacing:.2em; font-size:11px; }
+  header h1{ font-size:22px; font-weight:700; margin-top:4px; }
+  header p{ color:var(--muted); font-size:13px; margin-top:6px; }
+  #faces{ position:fixed; left:50%; bottom:28px; transform:translateX(-50%);
+    display:flex; gap:8px; z-index:2; }
+  #faces button{ background:rgba(255,255,255,.06); color:var(--text);
+    border:1px solid rgba(255,255,255,.18); border-radius:999px;
+    padding:9px 16px; font:inherit; font-size:13px; cursor:pointer; white-space:nowrap; }
+  #faces button.on{ border-color:var(--gold); color:var(--gold); }
+  #loading{ position:fixed; inset:0; display:grid; place-items:center;
+    color:var(--muted); font-size:13px; letter-spacing:.1em; z-index:3; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="stage"></div>
+<header>
+  <small>LAB · TOUCHABLE</small>
+  <h1>3rd_children</h1>
+  <p>드래그해서 돌려보고, 표정을 눌러보세요.</p>
+</header>
+<div id="faces">
+  <button data-face="idle" class="on">기본</button>
+  <button data-face="smile">웃음</button>
+  <button data-face="wink">윙크</button>
+  <button data-face="surprise">놀람</button>
+  <button data-face="pout">삐침</button>
+</div>
+<div id="loading">LOADING 0%</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias:true, preserveDrawingBuffer:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x2B2B2B);
+const camera = new THREE.PerspectiveCamera(30, innerWidth/innerHeight, 0.05, 50);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8278, 2.2));
+const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(1.5, 3, 2.5); scene.add(key);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.enablePan = false;
+controls.minPolarAngle = Math.PI*0.25; controls.maxPolarAngle = Math.PI*0.6;
+
+// 부드러운 2단 그라데이션 (툰 느낌)
+const grad = new THREE.DataTexture(new Uint8Array([150,150,150,255, 225,225,225,255, 255,255,255,255]), 3, 1);
+grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.needsUpdate = true;
+
+const morphMeshes = [];
+let headBone = null, neckBone = null;
+const loadingEl = document.getElementById('loading');
+
+new GLTFLoader().load('3rd_children.glb', (gltf) => {
+  const model = gltf.scene;
+  model.traverse((o) => {
+    if (o.isMesh) {
+      const m = o.material;
+      o.material = new THREE.MeshToonMaterial({
+        map:m.map, gradientMap:grad, transparent:m.transparent, alphaTest:m.alphaTest,
+        side:m.side, depthWrite:m.depthWrite });
+      if (o.morphTargetDictionary && 'eyeBlinkLeft' in o.morphTargetDictionary) morphMeshes.push(o);
+      o.frustumCulled = false;
+    }
+    if (o.isBone && o.name === 'Head') headBone = o;
+    if (o.isBone && o.name === 'Neck') neckBone = o;
+  });
+  scene.add(model);
+  model.updateMatrixWorld(true);
+
+  // T포즈 → 팔 내리기 (월드 Z축 기준 회전)
+  const lower = (name, ang) => {
+    const b = model.getObjectByName(name); if (!b) return;
+    const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1), ang);
+    const pw = new THREE.Quaternion(), bw = new THREE.Quaternion();
+    b.parent.getWorldQuaternion(pw); b.getWorldQuaternion(bw);
+    b.quaternion.copy(pw.invert().multiply(q.multiply(bw)));
+    model.updateMatrixWorld(true);
+  };
+  lower('UpperArm_L', -1.2); lower('UpperArm_R', 1.2);
+
+  const box = new THREE.Box3().setFromObject(model);
+  const h = box.max.y - box.min.y, faceY = box.max.y - h*0.1;
+  controls.target.set(0, faceY - h*0.12, 0);
+  const fit = h*1.15*Math.max(1, 0.75/camera.aspect);
+  camera.position.set(0, faceY, fit);
+  controls.minDistance = h*0.35; controls.maxDistance = fit*1.8;
+  controls.update();
+  headRest = headBone?.quaternion.clone(); neckRest = neckBone?.quaternion.clone();
+  loadingEl.remove();
+}, (e) => {
+  if (e.total) loadingEl.textContent = `LOADING ${Math.round(e.loaded/e.total*100)}%`;
+}, (err) => { loadingEl.textContent = '모델을 불러오지 못했습니다'; console.error(err); });
+
+// 표정 프리셋 (ARKit 52 블렌드쉐이프)
+const FACES = {
+  idle: {},
+  smile: { mouthSmileLeft:1, mouthSmileRight:1, cheekSquintLeft:.6, cheekSquintRight:.6, eyeSquintLeft:.4, eyeSquintRight:.4 },
+  wink: { eyeBlinkRight:1, mouthSmileLeft:.8, mouthSmileRight:.5, browOuterUpLeft:.4 },
+  surprise: { jawOpen:.55, eyeWideLeft:1, eyeWideRight:1, browInnerUp:1, browOuterUpLeft:.8, browOuterUpRight:.8, mouthFunnel:.3 },
+  pout: { mouthPucker:1, browDownLeft:.7, browDownRight:.7, cheekPuff:.6, mouthFrownLeft:.4, mouthFrownRight:.4 },
+};
+let target = FACES.idle;
+document.querySelectorAll('#faces button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('#faces button').forEach(x => x.classList.toggle('on', x === b));
+  target = FACES[b.dataset.face];
+}));
+
+// 자동 깜빡임
+let blink = 0, nextBlink = 1.5, blinkT = -1;
+
+// 마우스·터치 쪽으로 고개 살짝
+let headRest = null, neckRest = null;
+const look = new THREE.Vector2();
+addEventListener('pointermove', (e) => look.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight*2-1)));
+
+const clock = new THREE.Clock();
+const tmpQ = new THREE.Quaternion(), tmpE = new THREE.Euler();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  if (t > nextBlink && blinkT < 0) { blinkT = 0; }
+  if (blinkT >= 0) { blinkT += dt; blink = Math.sin(Math.min(blinkT/0.16,1)*Math.PI); if (blinkT > 0.16) { blinkT = -1; blink = 0; nextBlink = t + 2 + Math.random()*3; } }
+  for (const m of morphMeshes) {
+    const d = m.morphTargetDictionary, inf = m.morphTargetInfluences;
+    for (const k in d) {
+      let goal = target[k] || 0;
+      if (k === 'eyeBlinkLeft' || k === 'eyeBlinkRight') goal = Math.max(goal, blink);
+      const rate = k.startsWith('eyeBlink') ? 1 : dt*10;
+      inf[d[k]] += (goal - inf[d[k]]) * Math.min(rate, 1);
+    }
+  }
+  if (headBone && headRest) {
+    tmpE.set(-look.y*0.25 + Math.sin(t*0.8)*0.02, look.x*0.4, Math.sin(t*0.6)*0.03);
+    tmpQ.setFromEuler(tmpE);
+    headBone.quaternion.slerp(headRest.clone().multiply(tmpQ), 0.08);
+  }
+  controls.update();
+  renderer.render(scene, camera);
+});
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>
