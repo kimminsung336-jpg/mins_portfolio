@@ -46,6 +46,7 @@
   <button data-face="wink">윙크</button>
   <button data-face="surprise">놀람</button>
   <button data-face="pout">삐침</button>
+  <button data-face="excited">신남</button>
 </div>
 <div id="loading">LOADING 0%</div>
 
@@ -115,6 +116,7 @@ new GLTFLoader().load('3rd_children.glb', (gltf) => {
   controls.minDistance = h*0.35; controls.maxDistance = fit*1.8;
   controls.update();
   headRest = headBone?.quaternion.clone(); neckRest = neckBone?.quaternion.clone();
+  if (headBone) { headRestW = headBone.getWorldQuaternion(new THREE.Quaternion()); headParentW = headBone.parent.getWorldQuaternion(new THREE.Quaternion()); }
   loadingEl.remove();
 }, (e) => {
   if (e.total) loadingEl.textContent = `LOADING ${Math.round(e.loaded/e.total*100)}%`;
@@ -126,7 +128,8 @@ const FACES = {
   smile: { mouthSmileLeft:1, mouthSmileRight:1, cheekSquintLeft:.6, cheekSquintRight:.6, eyeSquintLeft:.4, eyeSquintRight:.4 },
   wink: { eyeBlinkRight:1, mouthSmileLeft:.8, mouthSmileRight:.5, browOuterUpLeft:.4 },
   surprise: { jawOpen:.55, eyeWideLeft:1, eyeWideRight:1, browInnerUp:1, browOuterUpLeft:.8, browOuterUpRight:.8, mouthFunnel:.3 },
-  pout: { mouthPucker:1, browDownLeft:.7, browDownRight:.7, cheekPuff:.6, mouthFrownLeft:.4, mouthFrownRight:.4 },
+  pout: { mouthPucker:1, browDownLeft:.7, browDownRight:.7, cheekPuff:.6, mouthFrownLeft:.4, mouthFrownRight:.4, shadow:1 },
+  excited: { starEye:1, mouthSmileLeft:1, mouthSmileRight:1, jawOpen:.35, browInnerUp:.5, browOuterUpLeft:.6, browOuterUpRight:.6 },
 };
 let target = FACES.idle;
 document.querySelectorAll('#faces button').forEach((b) => b.addEventListener('click', () => {
@@ -137,10 +140,39 @@ document.querySelectorAll('#faces button').forEach((b) => b.addEventListener('cl
 // 자동 깜빡임
 let blink = 0, nextBlink = 1.5, blinkT = -1;
 
-// 마우스·터치 쪽으로 고개 살짝
-let headRest = null, neckRest = null;
+// 시선: 눈이 먼저, 고개는 뒤따라. 카메라를 돌려도 보는 사람 쪽을 본다
+let headRest = null, neckRest = null, headRestW = null, headParentW = null;
+const eyeGoal = {};
+const gazeTarget = new THREE.Vector3(), headPos = new THREE.Vector3(), ndc = new THREE.Vector3();
+let headYaw = 0, headPitch = 0;
+const clamp = (v, a) => Math.max(-a, Math.min(a, v));
+function updateGaze(dt, t) {
+  headBone.getWorldPosition(headPos);
+  // 포인터가 가리키는 지점(머리 깊이의 평면 위)을 시선 목표로
+  ndc.copy(headPos).project(camera);
+  gazeTarget.set(look.x, look.y, ndc.z).unproject(camera);
+  const d = gazeTarget.sub(headPos);
+  const yaw = Math.atan2(d.x, d.z), pitch = Math.atan2(d.y, Math.hypot(d.x, d.z));
+  const behind = Math.abs(yaw) > 2.2; // 등 뒤에서 보면 정면으로 복귀
+  const ty = behind ? 0 : clamp(yaw, 1.1), tp = behind ? 0 : clamp(pitch, 0.6);
+  // 고개: 전체 각도의 절반, 느리게
+  const k = 1 - Math.exp(-dt*4);
+  headYaw += (clamp(ty*0.55, 0.6) - headYaw) * k;
+  headPitch += (clamp(tp*0.5, 0.3) - headPitch) * k;
+  tmpE.set(-headPitch + Math.sin(t*0.8)*0.015, headYaw, Math.sin(t*0.6)*0.02, 'YXZ');
+  tmpQ.setFromEuler(tmpE).multiply(headRestW);
+  headBone.quaternion.copy(headParentW.clone().invert().multiply(tmpQ));
+  // 눈: 고개가 못 따라간 나머지 각도를 즉시
+  const ey = clamp((ty - headYaw) / 0.45, 1), ep = clamp((tp - headPitch) / 0.3, 1);
+  eyeGoal.eyeLookOutLeft = Math.max(0, ey);  eyeGoal.eyeLookInRight = Math.max(0, ey);
+  eyeGoal.eyeLookInLeft = Math.max(0, -ey);  eyeGoal.eyeLookOutRight = Math.max(0, -ey);
+  eyeGoal.eyeLookUpLeft = eyeGoal.eyeLookUpRight = Math.max(0, ep);
+  eyeGoal.eyeLookDownLeft = eyeGoal.eyeLookDownRight = Math.max(0, -ep);
+}
 const look = new THREE.Vector2();
 addEventListener('pointermove', (e) => look.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight*2-1)));
+if (new URLSearchParams(location.search).has('look')) { const [x,y] = new URLSearchParams(location.search).get('look').split(',').map(Number); look.set(x,y); }
+if (new URLSearchParams(location.search).has('face')) target = FACES[new URLSearchParams(location.search).get('face')] || target;
 
 const clock = new THREE.Clock();
 const tmpQ = new THREE.Quaternion(), tmpE = new THREE.Euler();
@@ -152,16 +184,13 @@ renderer.setAnimationLoop(() => {
     const d = m.morphTargetDictionary, inf = m.morphTargetInfluences;
     for (const k in d) {
       let goal = target[k] || 0;
+      if (k in eyeGoal && !target.starEye) goal = Math.max(goal, eyeGoal[k]);
       if (k === 'eyeBlinkLeft' || k === 'eyeBlinkRight') goal = Math.max(goal, blink);
       const rate = k.startsWith('eyeBlink') ? 1 : dt*10;
       inf[d[k]] += (goal - inf[d[k]]) * Math.min(rate, 1);
     }
   }
-  if (headBone && headRest) {
-    tmpE.set(-look.y*0.25 + Math.sin(t*0.8)*0.02, look.x*0.4, Math.sin(t*0.6)*0.03);
-    tmpQ.setFromEuler(tmpE);
-    headBone.quaternion.slerp(headRest.clone().multiply(tmpQ), 0.08);
-  }
+  if (headBone && headRestW) updateGaze(dt, t);
   controls.update();
   renderer.render(scene, camera);
 });
