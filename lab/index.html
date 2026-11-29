@@ -19,7 +19,7 @@
   header h1{ font-size:22px; font-weight:700; margin-top:4px; }
   header p{ color:var(--muted); font-size:13px; margin-top:6px; }
   #faces{ position:fixed; left:50%; bottom:28px; transform:translateX(-50%);
-    display:flex; gap:8px; z-index:2; }
+    display:flex; flex-wrap:wrap; justify-content:center; gap:8px; z-index:2; width:max-content; max-width:92vw; }
   #faces button{ background:rgba(255,255,255,.06); color:var(--text);
     border:1px solid rgba(255,255,255,.18); border-radius:999px;
     padding:9px 16px; font:inherit; font-size:13px; cursor:pointer; white-space:nowrap; }
@@ -48,6 +48,7 @@
   <button data-face="surprise">놀람</button>
   <button data-face="pout">삐침</button>
   <button data-face="excited">신남</button>
+  <button id="rimBtn" class="on">림</button>
 </div>
 <div id="loading">LOADING 0%</div>
 
@@ -78,12 +79,13 @@ grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.needsUpdate = true;
 
 // 림라이트: 화면 기준 가장자리를 밝게 (눈 재질은 제외)
 // 툰 림: 가장자리 두께(width) 안쪽만 딱 끊기게. soft는 경계 블러 폭
-const RIM = { on: true, color: new THREE.Color(0xfff4e8), strength: 0.5, width: 0.28, soft: 0.015, hair: 0.18 };
+const RIM = { on: true, color: new THREE.Color(0xfff4e8), strength: 0.9, width: 0.35, soft: 0.015, hair: 0.45 };
 const NO_RIM = new Set(['eye','Pupil','Highlight','Alpha']);
+const rimUniforms = [];
 function addRim(mat, strength = RIM.strength) {
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.rimColor = { value: RIM.color };
-    sh.uniforms.rimStrength = { value: strength };
+    sh.uniforms.rimStrength = rimUniforms.push({ value: strength, base: strength }) && rimUniforms[rimUniforms.length-1];
     sh.uniforms.rimWidth = { value: RIM.width };
     sh.uniforms.rimSoft = { value: RIM.soft };
     sh.vertexShader = 'varying vec3 vRimN;\nvarying vec3 vRimV;\n' + sh.vertexShader.replace(
@@ -189,10 +191,17 @@ const FACES = {
   excited: { starEye:1, mouthSmileLeft:1, mouthSmileRight:1, jawOpen:.35, browInnerUp:.5, browOuterUpLeft:.6, browOuterUpRight:.6 },
 };
 let target = FACES.idle;
-document.querySelectorAll('#faces button').forEach((b) => b.addEventListener('click', () => {
-  document.querySelectorAll('#faces button').forEach(x => x.classList.toggle('on', x === b));
+document.querySelectorAll('#faces button[data-face]').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('#faces button[data-face]').forEach(x => x.classList.toggle('on', x === b));
   target = FACES[b.dataset.face];
 }));
+
+// 림 켜기/끄기 비교
+let rimOn = true;
+document.getElementById('rimBtn').addEventListener('click', (e) => {
+  rimOn = !rimOn; e.currentTarget.classList.toggle('on', rimOn);
+  rimUniforms.forEach((u) => u.value = rimOn ? u.base : 0);
+});
 
 // 자동 깜빡임
 let blink = 0, nextBlink = 1.5, blinkT = -1;
