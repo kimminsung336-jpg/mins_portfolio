@@ -156,9 +156,9 @@ function updateGaze(dt, t) {
   const behind = Math.abs(yaw) > 2.2; // 등 뒤에서 보면 정면으로 복귀
   const ty = behind ? 0 : clamp(yaw, 1.1), tp = behind ? 0 : clamp(pitch, 0.6);
   // 고개: 전체 각도의 절반, 느리게
-  const k = 1 - Math.exp(-dt*4);
-  headYaw += (clamp(ty*0.55, 0.6) - headYaw) * k;
-  headPitch += (clamp(tp*0.5, 0.3) - headPitch) * k;
+  const k = 1 - Math.exp(-dt*2.5);
+  headYaw += (clamp(ty*0.3, 0.3) - headYaw) * k;
+  headPitch += (clamp(tp*0.25, 0.15) - headPitch) * k;
   tmpE.set(-headPitch + Math.sin(t*0.8)*0.015, headYaw, Math.sin(t*0.6)*0.02, 'YXZ');
   tmpQ.setFromEuler(tmpE).multiply(headRestW);
   headBone.quaternion.copy(headParentW.clone().invert().multiply(tmpQ));
