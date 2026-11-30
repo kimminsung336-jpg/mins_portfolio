@@ -26,7 +26,7 @@
     --dark:#2B2B2B; --dark-ink:#F5F0E8; --dark-muted:#9A9590; --dark-line:rgba(245,240,232,0.14);
     /* 프로젝트 서브테마 */
     --cm-bg:#0B1226; --cm-text:#F4F1E8; --cm-muted:#A9A593; --cm-gold:#D4AF37;
-    --pc:#3D8BFF;
+    --pc:#0F3BCD;
   }
   *{margin:0;padding:0;box-sizing:border-box;}
   html{scroll-behavior:smooth; scroll-padding-top:72px;}
@@ -195,8 +195,10 @@
   #packaging{background:var(--base); color:var(--pc);}
   #packaging .lbl{color:var(--pc);}
   #packaging .proj-desc{color:var(--ink-muted);}
-  #packaging .hproj .panel{background:rgba(61,139,255,0.06);}
-  #packaging .hproj .wing{background:rgba(61,139,255,0.1);}
+  #packaging .hproj .panel{background:rgba(15,59,205,0.06);}
+  #packaging .hproj .wing{background:rgba(15,59,205,0.1) center/cover no-repeat;}
+  #packaging .hproj .wing.l{background-image:url(imgs/ptc_wrap.webp);}
+  #packaging .hproj .wing.r{background-image:url(imgs/ptc_banner.webp);}
   #packaging .hproj .title{color:var(--ink);}
   #packaging .hproj .year{color:var(--pc);}
 
@@ -396,7 +398,7 @@
 <section id="packaging" class="block">
   <div class="pad works-intro reveal">
     <span class="lbl">Selected Work · 02</span>
-    <p class="proj-desc">도시를 하나의 아이콘으로 — 병(bottle)을 키 오브젝트로 한 브랜딩 캠페인. 두 테마의 듀얼 키비주얼, Blender 렌더, 도시 스케일 목업.</p>
+    <p class="proj-desc">패키지를 하나의 공간으로 재해석한 가상 전시 브랜딩. 병의 실루엣과 입체적인 타이포그래피를 건물 래핑, 옥외 매체, 인쇄물까지 넓혀 도시 전체를 하나의 패키지처럼 다뤘다.</p>
     <div class="hproj">
       <div class="title">PACKAGING<br>THE CITY</div>
       <div class="year">2026</div>
@@ -404,7 +406,7 @@
       <div class="wing r"></div>
       <div class="panel">
         <!-- 키비주얼: src="" 안에 이미지 경로만 넣으면 자동 표시 (예: src="images/chariot.jpg") -->
-        <img class="kv" src="imgs/bottle.webp" alt="Packaging the City — Key Visual">
+        <img class="kv" src="imgs/ptc_sign.webp" alt="Packaging the City — 건물 입체 사인 콘셉트 목업">
         <span class="ph">Key Visual</span>
       </div>
       <div class="tools">
