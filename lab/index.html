@@ -77,6 +77,7 @@ const MODELS = {
     head: 'Head',
     hide: ['brazer', 'pants'],                           // 와루도에서도 꺼둔 메쉬
     baseMorph: { heel: 1 },                              // Unity 프리팹 기본값: 발을 하이힐 모양으로
+    anim: { file: 'third_idle.json', clip: 'Idle_Loop' }, // CC0 모션(Quaternius) 리타겟본
     lowerArms: [['UpperArm_L', -1.05], ['UpperArm_R', 1.05]], // T포즈 → 팔 내리기
     breath: [['Spine', .4], ['Chest', .6]],              // 계층형 리그: 척추만 움직이면 위가 따라옴
     faces: {
@@ -98,7 +99,7 @@ const MODELS = {
   chariot: {
     file: 'chariot.glb', title: 'Chariot Moriarty',
     head: 'head.x',
-    hide: [], lowerArms: [], baseMorph: {},
+    hide: [], lowerArms: [], baseMorph: {}, anim: null,
     // ARP 내보내기라 본 계층이 풀려 있음 → 상체 루트 본들을 같은 양만큼 함께 올린다
     breath: [['spine_02.x', .4], ['spine_03.x', 1], ['head.x', 1],
              ['arm_stretch.l', 1], ['arm_stretch.r', 1], ['forearm_stretch.l', 1], ['forearm_stretch.r', 1],
@@ -261,16 +262,33 @@ loader.load(M.file, (gltf) => {
     const ps = bone.parent.getWorldScale(new THREE.Vector3());
     breathBones.push({ bone, rest: bone.position.clone(), w, pq, ps });
   });
-  loadingEl.remove();
+  // 모션이 있으면 준비된 뒤에 보여줌 (A포즈가 잠깐 보이는 것 방지)
+  if (M.anim) { model.visible = false; setupAnim(model).catch((e) => console.error('anim', e)).finally(() => { model.visible = true; loadingEl.remove(); }); }
+  else loadingEl.remove();
 }, (e) => {
   if (e.total) loadingEl.textContent = `LOADING ${Math.round(e.loaded/e.total*100)}%`;
 }, (err) => { loadingEl.textContent = '모델을 불러오지 못했습니다'; console.error(err); });
+
+// ── 아이들 모션 (리타겟한 JSON → AnimationClip) ─────────────────
+let mixer = null;
+async function setupAnim(model) {
+  const data = await (await fetch(M.anim.file)).json();
+  const c = data[M.anim.clip]; const dt = 1 / c.fps;
+  const times = Float32Array.from({ length: c.frames }, (_, i) => i * dt);
+  const tracks = [];
+  for (const [bone, q] of Object.entries(c.tracks))
+    tracks.push(new THREE.QuaternionKeyframeTrack(THREE.PropertyBinding.sanitizeNodeName(bone) + '.quaternion', times, q));
+  tracks.push(new THREE.VectorKeyframeTrack(THREE.PropertyBinding.sanitizeNodeName(c.hips.bone) + '.position', times, c.hips.pos));
+  mixer = new THREE.AnimationMixer(model);
+  mixer.clipAction(new THREE.AnimationClip(M.anim.clip, -1, tracks)).play();
+}
 
 // ── 숨쉬기 아이들: 상체를 4초 주기로 몇 mm 들썩 ─────────────────
 const BREATH = { period: 4.2, lift: 0.004, on: params.get('breath') !== '0' };
 const up = new THREE.Vector3(), d = new THREE.Vector3();
 function updateBreath(t) {
-  const s = BREATH.on ? (1 - Math.cos(t / BREATH.period * Math.PI * 2)) / 2 : 0; // 0~1, 들숨이 조금 느리게
+  const s = (BREATH.on && !mixer) ? (1 - Math.cos(t / BREATH.period * Math.PI * 2)) / 2 : 0; // 0~1 (모션 재생 중엔 끔)
+  if (mixer) return s;
   for (const b of breathBones) {
     up.set(0, height * BREATH.lift * s * b.w, 0).applyQuaternion(b.pq).divide(b.ps);
     b.bone.position.copy(b.rest).add(up);
@@ -339,8 +357,15 @@ function updateGaze(dt, t, breath) {
   const rk = 1 - Math.exp(-dt*7);   // 반응 중엔 목표 각도, 끝나면 0으로
   for (const k in recoil) recoil[k] += ((t < reactUntil ? recoilGoal[k] : 0) - recoil[k]) * rk;
   tmpE.set(-headPitch - breath*0.012 + Math.sin(t*0.8)*0.01 + recoil.pitch, headYaw + recoil.yaw, Math.sin(t*0.6)*0.015 + recoil.roll, 'YXZ');
-  tmpQ.setFromEuler(tmpE).multiply(headRestW);
-  headBone.quaternion.copy(headParentW.clone().invert().multiply(tmpQ));
+  if (mixer) {   // 모션 재생 중: 애니메이션된 머리 위에 시선 회전을 더함
+    const qa = headBone.getWorldQuaternion(new THREE.Quaternion());
+    const pw = headBone.parent.getWorldQuaternion(new THREE.Quaternion());
+    tmpQ.setFromEuler(tmpE).multiply(qa);
+    headBone.quaternion.copy(pw.invert().multiply(tmpQ));
+  } else {
+    tmpQ.setFromEuler(tmpE).multiply(headRestW);
+    headBone.quaternion.copy(headParentW.clone().invert().multiply(tmpQ));
+  }
   const ey = clamp((ty - headYaw) / 0.6, 1), ep = clamp((tp - headPitch) / 0.45, 1);
   eyeGoal.eyeLookOutLeft = Math.max(0, ey);  eyeGoal.eyeLookInRight = Math.max(0, ey);
   eyeGoal.eyeLookInLeft = Math.max(0, -ey);  eyeGoal.eyeLookOutRight = Math.max(0, -ey);
@@ -369,6 +394,7 @@ renderer.setAnimationLoop(() => {
       inf[d[k]] += (goal - inf[d[k]]) * Math.min(rate, 1);
     }
   }
+  if (mixer) { mixer.update(dt); headBone.parent.updateWorldMatrix(true, false); headBone.updateWorldMatrix(false, false); }
   if (headBone && headRestW) {
     const breath = updateBreath(t);
     updateGaze(dt, t, breath);
