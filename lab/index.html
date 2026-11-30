@@ -31,11 +31,6 @@
   .ring{ position:fixed; width:14px; height:14px; margin:-7px 0 0 -7px; border:2px solid var(--gold);
     border-radius:50%; pointer-events:none; z-index:4; animation:ring .6s ease-out forwards; }
   @keyframes ring{ to{ transform:scale(4); opacity:0; } }
-  #motion{ position:fixed; left:20px; bottom:28px; z-index:2; display:none; }
-  #motion label{ display:block; font-size:11px; letter-spacing:.16em; color:var(--gold); margin-bottom:6px; }
-  #motion select{ font:inherit; font-size:13px; color:var(--text); background:rgba(20,20,20,.7);
-    border:1px solid rgba(255,255,255,.2); border-radius:10px; padding:8px 10px; max-width:220px; }
-  @media (max-width:760px){ #motion{ left:50%; transform:translateX(-50%); bottom:auto; top:156px; } }
   #loading{ position:fixed; inset:0; display:grid; place-items:center;
     color:var(--muted); font-size:13px; letter-spacing:.1em; z-index:3; }
   @media (max-width:560px){ header{ top:70px; } nav{ left:50%; right:auto; transform:translateX(-50%); } }
@@ -66,7 +61,6 @@
   <p>드래그해서 돌려보고, 톡 건드려 보세요.</p>
 </header>
 <div id="faces"></div>
-<div id="motion"><label>MOTION</label><select id="motionSel"><option>Idle_Loop</option></select></div>
 <div id="loading">LOADING 0%</div>
 
 <script type="module">
@@ -84,7 +78,6 @@ const MODELS = {
     hide: ['brazer', 'pants'],                           // 와루도에서도 꺼둔 메쉬
     baseMorph: { heel: 1 },                              // Unity 프리팹 기본값: 발을 하이힐 모양으로
     anim: { file: 'third_idle.json', clip: 'Idle_Loop' }, // CC0 모션(Quaternius) 리타겟본
-    animAll: 'third_all.json',                           // 모션 고르기용 전체 45개
     headLift: 0.248,                                     // 아이들 모션이 고개를 숙이는 편이라 살짝 들어줌(라디안)
     lowerArms: [['UpperArm_L', -1.05], ['UpperArm_R', 1.05]], // T포즈 → 팔 내리기
     breath: [['Spine', .4], ['Chest', .6]],              // 계층형 리그: 척추만 움직이면 위가 따라옴
@@ -107,7 +100,7 @@ const MODELS = {
   chariot: {
     file: 'chariot.glb', title: 'Chariot Moriarty',
     head: 'head.x',
-    hide: [], lowerArms: [], baseMorph: {}, anim: null, animAll: null,
+    hide: [], lowerArms: [], baseMorph: {}, anim: null,
     // ARP 내보내기라 본 계층이 풀려 있음 → 상체 루트 본들을 같은 양만큼 함께 올린다
     breath: [['spine_02.x', .4], ['spine_03.x', 1], ['head.x', 1],
              ['arm_stretch.l', 1], ['arm_stretch.r', 1], ['forearm_stretch.l', 1], ['forearm_stretch.r', 1],
@@ -278,7 +271,7 @@ loader.load(M.file, (gltf) => {
 }, (err) => { loadingEl.textContent = '모델을 불러오지 못했습니다'; console.error(err); });
 
 // ── 아이들 모션 (리타겟한 JSON → AnimationClip) ─────────────────
-let mixer = null, action = null, allMotions = null;
+let mixer = null, action = null;
 function buildClip(name, c) {
   const dt = 1 / c.fps;
   const times = Float32Array.from({ length: c.frames }, (_, i) => i * dt);
@@ -298,24 +291,6 @@ async function setupAnim(model) {
   const data = await (await fetch(M.anim.file)).json();
   mixer = new THREE.AnimationMixer(model);
   playClip(buildClip(M.anim.clip, data[M.anim.clip]));
-  // 모션 고르기 (전체 45개: 다리까지 포함한 버전이라 치마가 뚫릴 수 있음)
-  if (M.animAll && !EMBED) {
-    const box = document.getElementById('motion'), sel = document.getElementById('motionSel');
-    box.style.display = 'block';
-    const loadAll = async () => {
-      if (allMotions) return;
-      allMotions = await (await fetch(M.animAll)).json();
-      sel.innerHTML = '<option value="__base">Idle_Loop (기본·상체만)</option>' +
-        Object.keys(allMotions).map((n) => `<option value="${n}">${n}</option>`).join('');
-    };
-    sel.addEventListener('pointerdown', loadAll, { once: true });
-    sel.addEventListener('focus', loadAll, { once: true });
-    sel.addEventListener('change', () => {
-      const n = sel.value;
-      playClip(n === '__base' ? buildClip(M.anim.clip, data[M.anim.clip]) : buildClip(n, allMotions[n]));
-    });
-    if (params.has('motion')) { await loadAll(); sel.value = params.get('motion'); sel.dispatchEvent(new Event('change')); }
-  }
 }
 
 // ── 숨쉬기 아이들: 상체를 4초 주기로 몇 mm 들썩 ─────────────────
