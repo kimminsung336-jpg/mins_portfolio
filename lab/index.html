@@ -369,7 +369,7 @@ function tryGrab(e) {
   if (fh) {
     grab.kind = 'cheek'; grab.local.copy(headBone.worldToLocal(fh.point.clone()));
     grab.plane.setFromNormalAndCoplanarPoint(camDir, fh.point); grab.goal.set(0, 0, 0);
-    pinchU.uRad.value = height * 0.06;
+    pinchU.uRad.value = height * 0.032;
     react = CHEEK_FACE; reactSwap = null; reactUntil = 1e9;
   }
 }
@@ -378,7 +378,7 @@ addEventListener('pointermove', (e) => {
   pointerRay(e);
   const pt = ray.ray.intersectPlane(grab.plane, new V3()); if (!pt) return;
   if (grab.kind === 'arm') grab.target.copy(pt).add(grab.offset);
-  else grab.goal.copy(pt).sub(headBone.localToWorld(grab.local.clone())).clampLength(0, height * 0.035);
+  else grab.goal.copy(pt).sub(headBone.localToWorld(grab.local.clone())).clampLength(0, height * 0.018);
 });
 function releaseGrab() {
   if (!grab.kind) return;
@@ -412,22 +412,25 @@ function updateGrab(dt) {
   const [U, L, H, S] = grab.bones, u0 = U.quaternion.clone(), l0 = L.quaternion.clone(), s0 = S.quaternion.clone();
   S.updateWorldMatrix(true, true);
   const a = U.getWorldPosition(new V3()), b = L.getWorldPosition(new V3()), c = H.getWorldPosition(new V3());
-  const lab = a.distanceTo(b), lbc = b.distanceTo(c), reach = (lab + lbc) * 0.995;
-  const toT = grab.target.clone().sub(a), over = THREE.MathUtils.clamp((toT.length() - reach) / (height*0.2), 0, 1);
+  const lab = a.distanceTo(b), lbc = b.distanceTo(c), reach = (lab + lbc) * 0.96;   // 팔이 완전히 펴지진 않게
+  // 가동범위: 원래 손 위치에서 한 뼘 반 정도까지, 어깨보다 위·몸 뒤로는 안 넘어감
+  const tgt = c.clone().add(grab.target.clone().sub(c).clampLength(0, height * 0.16));
+  tgt.y = Math.min(tgt.y, a.y - height * 0.05); tgt.z = Math.max(tgt.z, a.z - height * 0.02);
+  const toT = tgt.clone().sub(a), over = THREE.MathUtils.clamp((toT.length() - reach) / (height*0.2), 0, 1);
   if (over > 0) {
     const dir = toT.clone().setY(0); if (dir.lengthSq() > 1e-8) {
-      rotWorld(S, new Q4().setFromAxisAngle(new V3(0, 1, 0).cross(dir.normalize()).normalize(), 0.15*over));
+      rotWorld(S, new Q4().setFromAxisAngle(new V3(0, 1, 0).cross(dir.normalize()).normalize(), 0.07*over));
       U.getWorldPosition(a); L.getWorldPosition(b); H.getWorldPosition(c);
     }
   }
-  const d = Math.max(Math.min(grab.target.distanceTo(a), reach), Math.abs(lab - lbc) + 1e-3);
+  const d = Math.max(Math.min(tgt.distanceTo(a), reach), Math.abs(lab - lbc) + 1e-3);
   const ba = a.clone().sub(b).normalize(), bc = c.clone().sub(b).normalize();
   const n = ba.clone().cross(bc); if (n.lengthSq() < 1e-6) n.set(1, 0, 0); n.normalize();
   const cur = Math.acos(THREE.MathUtils.clamp(ba.dot(bc), -1, 1));
   const des = Math.acos(THREE.MathUtils.clamp((lab*lab + lbc*lbc - d*d) / (2*lab*lbc), -1, 1));
   rotWorld(L, new Q4().setFromAxisAngle(n, des - cur));
   H.getWorldPosition(c);
-  rotWorld(U, new Q4().setFromUnitVectors(c.clone().sub(a).normalize(), grab.target.clone().sub(a).normalize()));
+  rotWorld(U, new Q4().setFromUnitVectors(c.clone().sub(a).normalize(), tgt.clone().sub(a).normalize()));
   const w = grab.w, ui = U.quaternion.clone(), li = L.quaternion.clone(), si = S.quaternion.clone();
   U.quaternion.copy(u0).slerp(ui, w); L.quaternion.copy(l0).slerp(li, w); S.quaternion.copy(s0).slerp(si, w);
 }
