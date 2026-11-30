@@ -31,6 +31,10 @@
   .ring{ position:fixed; width:14px; height:14px; margin:-7px 0 0 -7px; border:2px solid var(--gold);
     border-radius:50%; pointer-events:none; z-index:4; animation:ring .6s ease-out forwards; }
   @keyframes ring{ to{ transform:scale(4); opacity:0; } }
+  .cheese{ position:fixed; left:0; top:0; width:46px; height:46px; margin:-23px 0 0 -23px; pointer-events:none; z-index:4;
+    filter:drop-shadow(0 3px 5px rgba(0,0,0,.35)); will-change:transform,opacity; }
+  .cheese svg{ width:100%; height:100%; display:block; }
+  #faces button.cheese-btn{ border-color:rgba(255,200,60,.7); color:#FFD35A; }
   #loading{ position:fixed; inset:0; display:grid; place-items:center;
     color:var(--muted); font-size:13px; letter-spacing:.1em; z-index:3; }
   @media (max-width:560px){ header{ top:70px; } nav{ left:50%; right:auto; transform:translateX(-50%); } }
@@ -191,11 +195,13 @@ Object.entries(M.faces).forEach(([id, [label, f]], i) => {
   const b = document.createElement('button');
   b.textContent = label; b.dataset.face = id; if (i === 0) b.classList.add('on');
   b.addEventListener('click', () => {
-    facesEl.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+    facesEl.querySelectorAll('button[data-face]').forEach((x) => x.classList.toggle('on', x === b));
     target = f;
   });
   facesEl.appendChild(b);
 });
+{ const cb = document.createElement('button'); cb.textContent = '치즈 던지기'; cb.className = 'cheese-btn';
+  cb.addEventListener('click', () => throwCheese()); facesEl.appendChild(cb); }
 if (params.has('face') && M.faces[params.get('face')]) target = M.faces[params.get('face')][1];
 
 // ── 로드 ───────────────────────────────────────────────────
@@ -343,6 +349,45 @@ renderer.domElement.addEventListener('pointerup', (e) => {
               body:{ pitch:-.04, yaw:0, roll:0 }, spam:{ pitch:.05, yaw:side*.18, roll:0 } }[kind]; // 삐치면 고개 돌림
   Object.assign(recoilGoal, g);
 });
+
+// ── 치즈 던지기: 화면 가장자리에서 포물선으로 날아와 맞으면 반응 ──────────
+const CHEESE_SVG = '<svg viewBox="0 0 48 48"><path d="M4 30 L40 10 Q46 16 44 30 Z" fill="#FFD35A" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M4 30 H44 V40 Q24 44 4 40 Z" fill="#F2B632" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="30" cy="22" r="3.2" fill="#E9A61F"/><circle cx="20" cy="35" r="2.6" fill="#D9951A"/><circle cx="35" cy="35" r="2" fill="#D9951A"/></svg>';
+let cheeseHits = [];
+function throwCheese() {
+  if (!headBone) return;
+  const hp = headBone.getWorldPosition(new THREE.Vector3());
+  // 목표: 얼굴~가슴 사이 아무 곳
+  const tgt = new THREE.Vector3(hp.x + (Math.random()-.5)*0.12, hp.y - Math.random()*0.28 + 0.06, hp.z).project(camera);
+  const tx = (tgt.x+1)/2*innerWidth, ty = (1-tgt.y)/2*innerHeight;
+  const fromLeft = Math.random() < .5;
+  const sx = fromLeft ? -40 : innerWidth + 40, sy = innerHeight * (0.45 + Math.random()*0.5);
+  const el = document.createElement('div'); el.className = 'cheese'; el.innerHTML = CHEESE_SVG; document.body.appendChild(el);
+  const dur = 620 + Math.random()*180, arc = innerHeight * (0.18 + Math.random()*0.12), spin = (fromLeft ? 1 : -1) * (360 + Math.random()*360);
+  const t0 = performance.now(); let hit = false;
+  (function step(now) {
+    const k = (now - t0) / dur;
+    if (k < 1) {
+      const x = sx + (tx - sx)*k, y = sy + (ty - sy)*k - arc*4*k*(1-k);
+      el.style.transform = `translate(${x}px,${y}px) rotate(${spin*k}deg) scale(${1.25 - .45*k})`;
+    } else {
+      if (!hit) { hit = true; onCheeseHit(fromLeft ? 1 : -1, ty); }
+      const f = (now - t0 - dur) / 520;                       // 맞고 튕겨 떨어짐
+      const x = tx + (fromLeft ? -1 : 1) * 60*f, y = ty - 46*f + 260*f*f;
+      el.style.transform = `translate(${x}px,${y}px) rotate(${spin + (fromLeft?-1:1)*200*f}deg) scale(.8)`;
+      el.style.opacity = String(1 - f);
+      if (f >= 1) { el.remove(); return; }
+    }
+    requestAnimationFrame(step);
+  })(t0);
+}
+function onCheeseHit(side, y) {
+  const now = clock.elapsedTime;
+  cheeseHits.push(now); cheeseHits = cheeseHits.filter((x) => now - x < 2.5);
+  // 한두 개는 놀람, 연달아 맞으면 신나서 웃음
+  const many = cheeseHits.length >= 3;
+  react = many ? M.react.body : M.react.poke; reactUntil = now + (many ? 1.6 : 0.9);
+  Object.assign(recoilGoal, { pitch: many ? -.05 : -.04, yaw: side*.1, roll: side*.07 });
+}
 
 // ── 자동 깜빡임 ─────────────────────────────────────────────
 let blink = 0, nextBlink = 1.5, blinkT = -1;
