@@ -62,7 +62,7 @@
 <header>
   <small>LAB · TOUCHABLE</small>
   <h1 id="title"></h1>
-  <p>드래그해서 돌려보고, 톡 건드려 보세요.</p>
+  <p>드래그해서 돌려보고, 톡 건드려 보세요. 손과 볼은 잡아당길 수 있어요.</p>
 </header>
 <div id="faces"></div>
 <div id="loading">LOADING 0%</div>
@@ -85,6 +85,7 @@ const MODELS = {
     headLift: 0.248,                                     // 아이들 모션이 고개를 숙이는 편이라 살짝 들어줌(라디안)
     lowerArms: [['UpperArm_L', -1.05], ['UpperArm_R', 1.05]], // T포즈 → 팔 내리기
     breath: [['Spine', .4], ['Chest', .6]],              // 계층형 리그: 척추만 움직이면 위가 따라옴
+    grab: { L: ['UpperArm_L', 'LowerArm_L', 'Hand_L'], R: ['UpperArm_R', 'LowerArm_R', 'Hand_R'], spine: 'Spine' }, // 손 잡아끌기(IK)
     faces: {
       idle: ['기본', {}],
       smile: ['웃음', SMILE],
@@ -227,6 +228,8 @@ loader.load(M.file, (gltf) => {
       o.material = new THREE.MeshBasicMaterial({
         map:m.map, color:m.color, transparent:m.transparent, alphaTest:m.alphaTest,
         side:m.side, depthWrite:m.depthWrite });
+      o.material.name = m.name;
+      if (/body|alpha|face|skin/i.test(m.name)) addPinch(o.material);   // 볼 당기기 대상(피부·홍조 레이어, 눈은 제외)
       if (o.morphTargetDictionary) morphMeshes.push(o);
       o.frustumCulled = false;
     }
@@ -249,6 +252,7 @@ loader.load(M.file, (gltf) => {
   let minY = Infinity, maxY = -Infinity; const v = new THREE.Vector3();
   model.traverse((o) => { if (o.isBone) { o.getWorldPosition(v); minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y); } });
   headBone = find(M.head);
+  if (M.grab) grabRig = { L: M.grab.L.map(find), R: M.grab.R.map(find), spine: find(M.grab.spine) };
   const headY = headBone.getWorldPosition(v).y;
   const floorY = minY - (maxY - minY) * 0.012;
   // 머리 꼭대기: 메쉬 박스 위쪽(머리카락 포함), 이상값이면 머리 본 기준으로
@@ -321,6 +325,112 @@ const taps = [];
 const ray = new THREE.Raycaster(), ndc2 = new THREE.Vector2();
 let down = null;
 renderer.domElement.addEventListener('pointerdown', (e) => { down = { x:e.clientX, y:e.clientY, t:performance.now() }; });
+// 잡기는 캔버스보다 먼저(캡처 단계) 받아서, 잡았으면 카메라 회전이 시작되지 않게 막는다
+stage.addEventListener('pointerdown', (e) => {
+  tryGrab(e);
+  if (grab.kind) { down = { x:e.clientX, y:e.clientY, t:performance.now() }; e.stopPropagation(); }
+}, true);
+
+// ── 잡아당기기: 손(2본 IK) / 볼(버텍스 셰이더로 국소 변형) ─────────────
+let grabRig = null;
+const V3 = THREE.Vector3, Q4 = THREE.Quaternion;
+const grab = { kind:null, w:0, bones:null, target:new V3(), offset:new V3(), plane:new THREE.Plane(),
+  local:new V3(), pull:new V3(), vel:new V3(), goal:new V3() };
+const pinchU = { uGrab:{ value:new V3(0, 0, 1e6) }, uPull:{ value:new V3() }, uRad:{ value:0.06 } };
+function addPinch(mat) {
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, pinchU);
+    sh.vertexShader = 'uniform vec3 uGrab;\nuniform vec3 uPull;\nuniform float uRad;\n' + sh.vertexShader.replace(
+      '#include <project_vertex>',
+      '#include <project_vertex>\n  float gw = 1.0 - smoothstep(0.0, uRad, distance(mvPosition.xyz, uGrab));\n  mvPosition.xyz += uPull * gw;\n  gl_Position = projectionMatrix * mvPosition;');
+  };
+}
+const CHEEK_FACE = { eyeSquintLeft:.7, eyeSquintRight:.7, browInnerUp:.8, mouthStretchLeft:.5, mouthStretchRight:.5, mouthFrownLeft:.3, mouthFrownRight:.3 };
+function pointerRay(e) { ndc2.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight*2-1)); ray.setFromCamera(ndc2, camera); }
+function tryGrab(e) {
+  if (!headBone) return;
+  pointerRay(e);
+  const hits = ray.intersectObjects(touchables, false); if (!hits.length) return;
+  const hit = hits[0], camDir = camera.getWorldDirection(new V3());
+  // 1) 손: 손목 근처를 잡으면 팔 IK
+  if (grabRig) for (const s of ['L', 'R']) {
+    const H = grabRig[s][2], wp = H.getWorldPosition(new V3());
+    if (hit.point.distanceTo(wp) < height * 0.11 && hit.point.y < wp.y + height * 0.03) {
+      grab.kind = 'arm'; grab.bones = [...grabRig[s], grabRig.spine];
+      grab.plane.setFromNormalAndCoplanarPoint(camDir, hit.point);
+      grab.offset.copy(wp).sub(hit.point); grab.target.copy(wp);
+      react = M.react.poke; reactSwap = null; reactUntil = clock.elapsedTime + 0.7; return;
+    }
+  }
+  // 2) 볼: 얼굴 피부를 잡으면 그 자리가 늘어남
+  const hp = headBone.getWorldPosition(new V3()), hh = topY - hp.y;
+  const fh = hits.find((h) => /body|face|skin/i.test(h.object.material.name) && h.distance - hit.distance < height * 0.06
+    && h.point.y > hp.y - hh * 0.05 && h.point.y < hp.y + hh * 0.30);   // 눈 아래쪽(볼·턱)만
+  if (fh) {
+    grab.kind = 'cheek'; grab.local.copy(headBone.worldToLocal(fh.point.clone()));
+    grab.plane.setFromNormalAndCoplanarPoint(camDir, fh.point); grab.goal.set(0, 0, 0);
+    pinchU.uRad.value = height * 0.06;
+    react = CHEEK_FACE; reactSwap = null; reactUntil = 1e9;
+  }
+}
+addEventListener('pointermove', (e) => {
+  if (!grab.kind) return;
+  pointerRay(e);
+  const pt = ray.ray.intersectPlane(grab.plane, new V3()); if (!pt) return;
+  if (grab.kind === 'arm') grab.target.copy(pt).add(grab.offset);
+  else grab.goal.copy(pt).sub(headBone.localToWorld(grab.local.clone())).clampLength(0, height * 0.035);
+});
+function releaseGrab() {
+  if (!grab.kind) return;
+  if (grab.kind === 'cheek') {
+    // 제대로 당겼을 때만 삐침, 살짝 누른 정도면 표정만 풀림
+    const pulled = grab.pull.length() > height * 0.012;
+    if (pulled) { react = M.react.spam; reactUntil = clock.elapsedTime + 1.4; }
+    else if (react === CHEEK_FACE) { react = null; reactUntil = 0; }   // 톡 친 경우엔 탭 반응이 이미 들어가 있음
+    grab.goal.set(0, 0, 0);
+  }
+  grab.kind = null;
+}
+addEventListener('pointerup', releaseGrab); addEventListener('pointercancel', releaseGrab); addEventListener('blur', releaseGrab);
+
+function rotWorld(bone, q) {   // 월드 기준 회전 q를 본에 적용
+  const pw = bone.parent.getWorldQuaternion(new Q4()), bw = bone.getWorldQuaternion(new Q4());
+  bone.quaternion.copy(pw.invert().multiply(q.clone().multiply(bw)));
+  bone.updateWorldMatrix(false, true);
+}
+function updateGrab(dt) {
+  // 볼: 잡는 동안은 따라가고, 놓으면 스프링으로 출렁이며 복귀
+  if (grab.kind === 'cheek') { grab.pull.lerp(grab.goal, 1 - Math.exp(-dt*22)); grab.vel.set(0, 0, 0); }
+  else { grab.vel.addScaledVector(grab.pull, -320*dt).multiplyScalar(Math.exp(-dt*9)); grab.pull.addScaledVector(grab.vel, dt); }
+  if (grab.pull.lengthSq() > 1e-9 && headBone) {
+    pinchU.uGrab.value.copy(headBone.localToWorld(grab.local.clone())).applyMatrix4(camera.matrixWorldInverse);
+    pinchU.uPull.value.copy(grab.pull).applyQuaternion(camera.quaternion.clone().invert());
+  } else pinchU.uPull.value.set(0, 0, 0);
+  // 손: 어깨-팔꿈치 2본 IK, 팔 길이를 넘으면 상체가 끌려옴
+  grab.w += ((grab.kind === 'arm' ? 1 : 0) - grab.w) * (1 - Math.exp(-dt*(grab.kind === 'arm' ? 16 : 7)));
+  if (grab.w < 0.002 || !grab.bones) return;
+  const [U, L, H, S] = grab.bones, u0 = U.quaternion.clone(), l0 = L.quaternion.clone(), s0 = S.quaternion.clone();
+  S.updateWorldMatrix(true, true);
+  const a = U.getWorldPosition(new V3()), b = L.getWorldPosition(new V3()), c = H.getWorldPosition(new V3());
+  const lab = a.distanceTo(b), lbc = b.distanceTo(c), reach = (lab + lbc) * 0.995;
+  const toT = grab.target.clone().sub(a), over = THREE.MathUtils.clamp((toT.length() - reach) / (height*0.2), 0, 1);
+  if (over > 0) {
+    const dir = toT.clone().setY(0); if (dir.lengthSq() > 1e-8) {
+      rotWorld(S, new Q4().setFromAxisAngle(new V3(0, 1, 0).cross(dir.normalize()).normalize(), 0.15*over));
+      U.getWorldPosition(a); L.getWorldPosition(b); H.getWorldPosition(c);
+    }
+  }
+  const d = Math.max(Math.min(grab.target.distanceTo(a), reach), Math.abs(lab - lbc) + 1e-3);
+  const ba = a.clone().sub(b).normalize(), bc = c.clone().sub(b).normalize();
+  const n = ba.clone().cross(bc); if (n.lengthSq() < 1e-6) n.set(1, 0, 0); n.normalize();
+  const cur = Math.acos(THREE.MathUtils.clamp(ba.dot(bc), -1, 1));
+  const des = Math.acos(THREE.MathUtils.clamp((lab*lab + lbc*lbc - d*d) / (2*lab*lbc), -1, 1));
+  rotWorld(L, new Q4().setFromAxisAngle(n, des - cur));
+  H.getWorldPosition(c);
+  rotWorld(U, new Q4().setFromUnitVectors(c.clone().sub(a).normalize(), grab.target.clone().sub(a).normalize()));
+  const w = grab.w, ui = U.quaternion.clone(), li = L.quaternion.clone(), si = S.quaternion.clone();
+  U.quaternion.copy(u0).slerp(ui, w); L.quaternion.copy(l0).slerp(li, w); S.quaternion.copy(s0).slerp(si, w);
+}
 renderer.domElement.addEventListener('pointerup', (e) => {
   if (!down || !headBone) return;
   const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), dur = performance.now() - down.t;
@@ -462,6 +572,7 @@ renderer.setAnimationLoop(() => {
   if (headBone && headRestW) {
     const breath = updateBreath(t);
     updateGaze(dt, t, breath);
+    updateGrab(dt);
   }
   controls.update();
   renderer.render(scene, camera);
