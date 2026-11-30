@@ -154,11 +154,11 @@
     display:flex; align-items:center; justify-content:center;
     transition:transform .55s cubic-bezier(.34,1.56,.64,1);}
   .hproj .panel .ph{font-size:12px; opacity:.5; letter-spacing:.05em;}
-  .hproj .wing{position:absolute; top:18%; height:64%; width:26%; z-index:1;
+  .hproj .wing{position:absolute; top:2%; height:96%; width:26%; z-index:1;
     background:rgba(0,0,0,0.06); opacity:0;
     transition:transform .55s cubic-bezier(.34,1.56,.64,1), opacity .4s ease;}
-  .hproj .wing.l{left:6%; clip-path:polygon(0 12%,100% 0,100% 100%,0 88%); transform:translateX(40px);}
-  .hproj .wing.r{right:6%; clip-path:polygon(0 0,100% 12%,100% 88%,0 100%); transform:translateX(-40px);}
+  .hproj .wing.l{left:6%; clip-path:polygon(0 0,100% 22%,100% 78%,0 100%); transform:translateX(40px);}  /* 안쪽 좁고 바깥 넓은 리본 모양 */
+  .hproj .wing.r{right:6%; clip-path:polygon(0 22%,100% 0,100% 100%,0 78%); transform:translateX(-40px);}
   .hproj .title{position:absolute; z-index:4; left:6%; top:8%;
     font-weight:900; font-size:clamp(28px,5vw,64px); line-height:.92; letter-spacing:-0.01em;
     transform-origin:left center; transition:transform .5s cubic-bezier(.34,1.56,.64,1), top .5s ease;
