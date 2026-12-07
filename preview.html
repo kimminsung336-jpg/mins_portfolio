@@ -304,8 +304,9 @@
 
   /* about v2 */
   #cubestage{bottom:auto; height:100vh;}
-  #about::after{content:""; position:absolute; left:0; right:0; top:calc(100vh - 240px); height:240px; z-index:2; pointer-events:none;
-    background:linear-gradient(180deg, rgba(42,26,20,0), #2A1A14);}
+  #about::after{content:""; position:absolute; left:0; right:0; top:48vh; height:max(32vh,260px); z-index:2; pointer-events:none;
+    background:linear-gradient(180deg, rgba(42,26,20,0), #2A1A14 62%);}
+  #about{background:#2A1A14;} #about .about-inner{padding-bottom:20px;}
   #about .head{margin-top:0;}
   .process{list-style:none; margin-top:120px; display:grid; grid-template-columns:repeat(4,1fr); gap:20px; counter-reset:st;}
   .process li{counter-increment:st;}
@@ -317,7 +318,7 @@
   .process b{display:flex; align-items:baseline; gap:10px; margin-top:18px; font-size:15px; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); font-weight:700;}
   .process b::before{content:counter(st); font-size:12px; letter-spacing:0; color:rgba(245,240,232,.45); font-variant-numeric:tabular-nums;}
   .process p{margin-top:8px; font-size:15px; line-height:1.65; color:#D8CFC4; max-width:28ch;}
-  .profile{margin-top:120px; border-top:1px solid rgba(245,240,232,0.15); padding-top:36px;
+  .profile{position:relative; z-index:3; margin-top:150px; border-top:1px solid rgba(245,240,232,0.15); padding:36px 0 0;
     display:grid; grid-template-columns:1.1fr 1.2fr 1.6fr 1.3fr; gap:36px;}
   .profile dt{font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); font-weight:600; margin-bottom:14px;}
   .profile dd{color:#D8CFC4; font-size:15px; line-height:1.75;}
@@ -334,7 +335,6 @@
   .facts dd{font-size:15px; font-weight:700;}
   #chariot .facts dt{color:var(--cm-gold);} #chariot .facts dd{color:var(--cm-text);}
   #packaging .facts dt{color:var(--pc);} #packaging .facts dd{color:var(--ink);}
-  .hproj{cursor:default;}
   #chariot .hproj .wing{background:#16203d center/cover no-repeat;}
   #chariot .hproj .wing.l{background-image:url(imgs/cp_final.webp);}
   #chariot .hproj .wing.r{background-image:url(imgs/cg_greenhouse.webp); background-size:cover; background-position:50% 40%;}
@@ -452,19 +452,9 @@
 
     <div class="story">
       <p class="reveal">어릴 때 벽돌 조각을 쌓아 캠핑장을 만든 적이 있다. 도면도 없이 한 칸씩 올렸을 뿐인데, 다 짓고 보니 몇 사람이 들어가 앉을 자리가 생겨 있었다.</p>
-      <p class="reveal d1">요즘 작업도 순서는 크게 다르지 않다. 설정으로만 있던 캐릭터를 모델링하고, 뼈를 심고, 색을 입힌 다음 키링이나 디오라마처럼 손에 들 수 있는 물건으로 옮긴다. 졸업작품 채리엇 모리어티를 쌓아 올린 순서를 아래에 그대로 펼쳐 두었다.</p>
+      <p class="reveal d1">요즘 작업도 순서는 크게 다르지 않다. 설정으로만 있던 캐릭터를 모델링하고, 뼈를 심고, 색을 입힌 다음 키링이나 디오라마처럼 손에 들 수 있는 물건으로 옮긴다.</p>
     </div>
 
-    <ol class="process reveal">
-      <li><figure><img src="imgs/cp_space.webp" alt="서재 공간 화이트 목업" loading="lazy"></figure>
-        <b>Concept</b><p>서재 화이트 목업으로 공간과 구도부터 잡았다.</p></li>
-      <li><figure><img src="imgs/cp_rig.webp" alt="채리엇 모델 리깅 작업 화면" loading="lazy"></figure>
-        <b>Form</b><p>모델링을 마치고 리깅. 포즈를 잡았을 때 무너지는 곳을 하나씩 확인했다.</p></li>
-      <li><figure><img src="imgs/cp_final.webp" alt="재질과 조명을 적용한 서재 장면" loading="lazy"></figure>
-        <b>Surface</b><p>재질과 조명을 올려 책상 앞 장면을 완성했다.</p></li>
-      <li><figure class="contain"><img src="imgs/cg_study.webp" alt="원형 서재 아크릴 굿즈" loading="lazy"></figure>
-        <b>Object</b><p>같은 장면을 원형 아크릴 스탠드로 옮겼다. 키링과 디오라마까지 이어진다.</p></li>
-    </ol>
 
     <dl class="profile reveal">
       <div><dt>Name</dt><dd><strong>김민성</strong>2004.09.23</dd></div>
@@ -507,19 +497,6 @@
       <dl class="facts"><div><dt>Year</dt><dd>2026 졸업전시</dd></div><div><dt>Scope</dt><dd>캐릭터 3D · 굿즈 · 패키지</dd></div></dl>
     </div>
 
-    <div class="goods reveal">
-      <div class="goods-head">
-        <h3>Goods</h3>
-        <p>캐릭터 3D와 같은 세계에서 나온 아크릴 굿즈. 칼선 작업까지 마친 상태다.</p>
-      </div>
-      <div class="goods-row">
-        <figure><div class="obj"><img src="imgs/cg_smile.webp" alt="채리엇 SD 웃음 키링" loading="lazy"></div><figcaption><b>SD 키링</b>채리엇 · 웃음</figcaption></figure>
-        <figure><div class="obj"><img src="imgs/cg_chubby.webp" alt="채리엇 SD 뚱 키링" loading="lazy"></div><figcaption><b>SD 키링</b>채리엇 · 뚱</figcaption></figure>
-        <figure><div class="obj"><img src="imgs/cg_assist.webp" alt="조수 SD 키링" loading="lazy"></div><figcaption><b>SD 키링</b>조수</figcaption></figure>
-        <figure><div class="obj"><img src="imgs/cg_study.webp" alt="원형 서재 아크릴" loading="lazy"></div><figcaption><b>원형 서재</b>아크릴 스탠드</figcaption></figure>
-        <figure><div class="obj"><img src="imgs/cg_greenhouse.webp" alt="온실 디오라마" loading="lazy"></div><figcaption><b>온실 디오라마</b>아크릴</figcaption></figure>
-      </div>
-    </div>
   </div>
 </section>
 
