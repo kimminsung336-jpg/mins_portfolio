@@ -281,6 +281,130 @@
   #contact .cta:hover{background:var(--gold); color:var(--dark);}
   #contact .copy{margin-top:150px; font-size:16px; color:var(--dark-muted);}
 
+
+  /* ===================== preview v2 ===================== */
+  ::selection{background:var(--gold); color:#1A1A1A;}
+  html{scrollbar-color:#5a5650 #1A1A1A;}
+  ::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-track{background:#1A1A1A;}
+  ::-webkit-scrollbar-thumb{background:#5a5650; border-radius:10px; border:2px solid #1A1A1A;}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--gold); outline-offset:4px; border-radius:6px;}
+  .site-nav .nav-links a.on::after{transform:scaleX(1);}
+  .h2{font-weight:900; font-size:clamp(34px,5.4vw,72px); line-height:.95; letter-spacing:-0.03em; text-wrap:balance;}
+
+  /* hero foot */
+  .hero-foot{position:absolute; z-index:4; left:0; right:0; bottom:28px; padding:0 clamp(24px,6vw,72px);
+    display:flex; justify-content:space-between; align-items:flex-end; gap:16px;
+    font-size:13px; line-height:1.6; color:var(--muted); pointer-events:none;
+    opacity:0; transition:opacity 1.2s ease .9s;}
+  .hero-foot.in{opacity:1;}
+  .hero-foot b{color:var(--text); font-weight:700;}
+  .hero-foot .cue{display:flex; align-items:center; gap:10px; letter-spacing:.14em; text-transform:uppercase; font-size:11px;}
+  .hero-foot .cue i{width:1px; height:36px; background:linear-gradient(var(--muted),transparent); animation:cue 2.4s cubic-bezier(.16,1,.3,1) infinite; transform-origin:top;}
+  @keyframes cue{0%{transform:scaleY(0)}60%{transform:scaleY(1)}100%{transform:scaleY(1); opacity:0}}
+
+  /* about v2 */
+  #cubestage{bottom:auto; height:100vh;}
+  #about::after{content:""; position:absolute; left:0; right:0; top:calc(100vh - 240px); height:240px; z-index:2; pointer-events:none;
+    background:linear-gradient(180deg, rgba(42,26,20,0), #2A1A14);}
+  #about .head{margin-top:0;}
+  .process{list-style:none; margin-top:120px; display:grid; grid-template-columns:repeat(4,1fr); gap:20px; counter-reset:st;}
+  .process li{counter-increment:st;}
+  .process figure{position:relative; aspect-ratio:4/5; border-radius:10px; overflow:hidden; background:#3a2a22;
+    box-shadow:0 18px 40px -18px rgba(0,0,0,.7);}
+  .process figure img{width:100%; height:100%; object-fit:cover; display:block; transition:transform .9s cubic-bezier(.16,1,.3,1);}
+  .process figure.contain img{object-fit:contain; padding:10%;}
+  .process li:hover figure img{transform:scale(1.04);}
+  .process b{display:flex; align-items:baseline; gap:10px; margin-top:18px; font-size:15px; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); font-weight:700;}
+  .process b::before{content:counter(st); font-size:12px; letter-spacing:0; color:rgba(245,240,232,.45); font-variant-numeric:tabular-nums;}
+  .process p{margin-top:8px; font-size:15px; line-height:1.65; color:#D8CFC4; max-width:28ch;}
+  .profile{margin-top:120px; border-top:1px solid rgba(245,240,232,0.15); padding-top:36px;
+    display:grid; grid-template-columns:1.1fr 1.2fr 1.6fr 1.3fr; gap:36px;}
+  .profile dt{font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); font-weight:600; margin-bottom:14px;}
+  .profile dd{color:#D8CFC4; font-size:15px; line-height:1.75;}
+  .profile dd strong{display:block; color:#F5F0E8; font-size:28px; font-weight:900; letter-spacing:-0.01em; line-height:1.2;}
+  .profile dd em{font-style:normal; color:#F5F0E8; font-weight:700; margin-right:10px; font-variant-numeric:tabular-nums;}
+  .profile dd .big{color:#F5F0E8; font-weight:800; font-size:18px;}
+  .profile ul{list-style:none;}
+
+  /* project info */
+  .proj-info{margin-top:36px; display:flex; justify-content:space-between; align-items:flex-start; gap:40px; flex-wrap:wrap;}
+  .proj-info .proj-desc{margin-top:0;}
+  .facts{display:flex; gap:40px;}
+  .facts dt{font-size:12px; letter-spacing:.16em; text-transform:uppercase; opacity:.75; margin-bottom:8px;}
+  .facts dd{font-size:15px; font-weight:700;}
+  #chariot .facts dt{color:var(--cm-gold);} #chariot .facts dd{color:var(--cm-text);}
+  #packaging .facts dt{color:var(--pc);} #packaging .facts dd{color:var(--ink);}
+  .hproj{cursor:default;}
+  #chariot .hproj .wing{background:#16203d center/cover no-repeat;}
+  #chariot .hproj .wing.l{background-image:url(imgs/cp_final.webp);}
+  #chariot .hproj .wing.r{background-image:url(imgs/cg_greenhouse.webp); background-size:cover; background-position:50% 40%;}
+
+  /* chariot goods */
+  .goods{margin-top:110px;}
+  .goods-head{display:flex; justify-content:space-between; align-items:baseline; gap:24px; flex-wrap:wrap;
+    border-top:1px solid rgba(212,175,55,.25); padding-top:28px;}
+  .goods-head h3{font-weight:900; font-size:clamp(24px,3vw,36px); color:var(--cm-text); letter-spacing:-0.01em;}
+  .goods-head p{font-size:15px; color:var(--cm-muted); max-width:46ch; line-height:1.7;}
+  .goods-row{margin-top:48px; display:grid; grid-template-columns:.8fr .8fr .8fr 1.3fr 1.3fr; gap:28px; align-items:end;}
+  .goods-row figure{text-align:center;}
+  .goods-row .obj{display:flex; align-items:flex-end; justify-content:center; height:clamp(160px,22vw,300px);}
+  .goods-row img{max-width:100%; max-height:100%; object-fit:contain; display:block;
+    filter:drop-shadow(0 22px 22px rgba(0,0,0,.45));
+    transition:transform .5s cubic-bezier(.34,1.56,.64,1), filter .5s ease;}
+  .goods-row figure:hover img{transform:translateY(-12px) rotate(-3deg); filter:drop-shadow(0 34px 26px rgba(0,0,0,.5));}
+  .goods-row figure:nth-child(even):hover img{transform:translateY(-12px) rotate(3deg);}
+  .goods-row figcaption{margin-top:18px; font-size:13px; line-height:1.5; color:var(--cm-muted);}
+  .goods-row figcaption b{display:block; color:var(--cm-text); font-size:14px; font-weight:700;}
+
+  /* works / skills / contact */
+  #works .h2, #skills .h2{color:#F5F0E8;}
+  .wcard{backdrop-filter:none; background:#2C2E33; border-color:rgba(255,255,255,.08);}
+  .wcard .tag em{font-style:normal; opacity:.6; margin-left:8px; font-variant-numeric:tabular-nums;}
+  .chips{display:flex; flex-wrap:wrap; gap:10px;}
+  .chips span{padding:12px 16px; border-radius:10px; border:1px solid var(--dark-line); color:var(--dark-ink); font-size:14px; font-weight:600; letter-spacing:.02em;}
+  #contact h2{margin-top:0; line-height:1; text-wrap:balance;}
+  #contact h2 span{color:var(--gold);}
+  #contact .mail{margin-top:28px; font-size:clamp(16px,2vw,22px); color:var(--dark-muted); font-variant-numeric:tabular-nums;}
+  #contact .actions{margin-top:36px; display:flex; justify-content:center; gap:12px; flex-wrap:wrap;}
+  #contact .cta{margin-top:0;}
+  #contact .copybtn{padding:16px 28px; border-radius:999px; border:1px solid var(--dark-line); background:none; color:var(--dark-ink);
+    font:inherit; font-size:15px; letter-spacing:.04em; cursor:pointer; transition:border-color .3s ease, color .3s ease;}
+  #contact .copybtn:hover{border-color:var(--dark-ink);}
+  #contact .copybtn.done{border-color:var(--gold); color:var(--gold);}
+  #contact .copy{margin-top:140px; font-size:13px; letter-spacing:.04em;}
+
+  @media (max-width:900px){
+    .process{grid-template-columns:repeat(2,1fr); gap:28px 16px;}
+    .profile{grid-template-columns:1fr 1fr;}
+    .goods-row{grid-template-columns:repeat(3,1fr); row-gap:44px;}
+    .goods-row figure:nth-child(4), .goods-row figure:nth-child(5){grid-column:span 1;}
+  }
+  @media (max-width:640px){
+    .hero-foot{bottom:20px;} .hero-foot .who{max-width:60%;}
+    .process{margin-top:72px;}
+    .profile{grid-template-columns:1fr; gap:28px; margin-top:80px;}
+    .goods-row{grid-template-columns:repeat(2,1fr); gap:32px 16px;}
+    .goods-row .obj{height:150px;}
+    .goods-row figure:nth-child(5){grid-column:1/-1;}
+    .goods-row figure:nth-child(5) .obj{height:200px;}
+    .hproj{display:block; aspect-ratio:auto; margin-top:0;}
+    .hproj .title{position:static; font-size:38px; margin-bottom:20px;}
+    .hproj:hover .title{transform:none;}
+    .hproj .panel{width:100%; height:auto; aspect-ratio:4/3;}
+    .hproj:hover .panel{transform:none;}
+    .hproj .year,.hproj .tools{display:none;}
+    .site-nav .brand{font-size:14px;}
+    .site-nav .nav-links a[href="#hero"]{display:none;}
+    .proj-info{margin-top:28px;}
+    .facts{gap:28px;}
+    section.block{padding:100px 0;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{transition-duration:.01ms !important; animation:none !important;}
+    .reveal,.keyword .l1,.keyword .l2{opacity:1; transform:none;}
+    .mask>span{transform:none;}
+  }
+
   @media (max-width:640px){
     .hproj .wing{display:none;}
     nav .links{display:none;}
@@ -310,71 +434,58 @@
   <div id="stage"></div>
 
   <p class="sub" id="kwsub">만질 수 없는 것을, 만질 수 있도록.</p>
+  <div class="hero-foot" id="herofoot">
+    <div class="who"><b>김민성</b><br>Package &amp; 3D · Merchandising</div>
+    <div class="cue"><i></i>Scroll</div>
+  </div>
 </section>
 
 <!-- ABOUT -->
 <section id="about" class="block">
   <div id="cubestage"></div>
 
-  <div class="pad reveal about-inner">
-    <span class="lbl" style="color:var(--gold)">About · Why touchable</span>
-    <h2 class="head">
+  <div class="pad about-inner">
+    <h2 class="head reveal">
       <span class="mask"><span>벽돌로 지은</span></span>
       <span class="mask"><span>비밀기지에서</span></span>
     </h2>
 
     <div class="story">
-      <p class="reveal">어릴 때 벽돌을 쌓아 캠핑장을 만든 적이 있다. 누가 시킨 것도, 도면이 있던 것도 아니었다. 그냥 조각을 하나씩 올려서, 나와 몇 안 되는 사람이 들어갈 공간을 직접 지었다.</p>
-      <p class="reveal d1">그때 알았다. 머릿속에만 있는 건 내 것이 아니다. 손에 쥘 수 있을 때, 들어가 앉을 수 있을 때 비로소 내 것이 된다.</p>
-      <p class="reveal d2">그래서 나는 만질 수 없는 것 — 캐릭터, 세계관, 브랜드 — 을 굿즈와 패키지, 공간으로 옮긴다. 화면 안에서 끝내지 않고 손에 쥐는 데까지 간다. 한 번에 한 조각씩.</p>
+      <p class="reveal">어릴 때 벽돌 조각을 쌓아 캠핑장을 만든 적이 있다. 도면도 없이 한 칸씩 올렸을 뿐인데, 다 짓고 보니 몇 사람이 들어가 앉을 자리가 생겨 있었다.</p>
+      <p class="reveal d1">요즘 작업도 순서는 크게 다르지 않다. 설정으로만 있던 캐릭터를 모델링하고, 뼈를 심고, 색을 입힌 다음 키링이나 디오라마처럼 손에 들 수 있는 물건으로 옮긴다. 졸업작품 채리엇 모리어티를 쌓아 올린 순서를 아래에 그대로 펼쳐 두었다.</p>
     </div>
-    
-    <div class="brick-line reveal d2">
-      <span>Concept</span><i></i>
-      <span>Form</span><i></i>
-      <span>Surface</span><i></i>
-      <span>Object</span>
-    </div>
-    <!-- 프로필 정보 영역 시작 -->
-    <div class="profile-info reveal d3" style="margin-top: 150px; border-top: 1px solid rgba(245,240,232,0.15); padding-top: 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 32px;">
-      
-      <div>
-        <div style="font-size: 14px; letter-spacing: 0.16em; color: var(--gold); text-transform: uppercase; margin-bottom: 12px; font-weight: 500;">Name</div>
-        <div style="color: #F5F0E8; font-size: 30px; font-weight: 900;">김민성 <span style="font-size: 14px; color: #D8CFC4; font-weight: 400;"></span></div>
-      </div>
 
-      <div>
-        <div style="font-size: 14px; letter-spacing: 0.16em; color: var(--gold); text-transform: uppercase; margin-bottom: 12px; font-weight: 500;">Birth</div>
-        <div style="color: #F5F0E8; font-size: 24px; font-weight: 700;">2004.09.23</div>
-      </div>
+    <ol class="process reveal">
+      <li><figure><img src="imgs/cp_space.webp" alt="서재 공간 화이트 목업" loading="lazy"></figure>
+        <b>Concept</b><p>서재 화이트 목업으로 공간과 구도부터 잡았다.</p></li>
+      <li><figure><img src="imgs/cp_rig.webp" alt="채리엇 모델 리깅 작업 화면" loading="lazy"></figure>
+        <b>Form</b><p>모델링을 마치고 리깅. 포즈를 잡았을 때 무너지는 곳을 하나씩 확인했다.</p></li>
+      <li><figure><img src="imgs/cp_final.webp" alt="재질과 조명을 적용한 서재 장면" loading="lazy"></figure>
+        <b>Surface</b><p>재질과 조명을 올려 책상 앞 장면을 완성했다.</p></li>
+      <li><figure class="contain"><img src="imgs/cg_study.webp" alt="원형 서재 아크릴 굿즈" loading="lazy"></figure>
+        <b>Object</b><p>같은 장면을 원형 아크릴 스탠드로 옮겼다. 키링과 디오라마까지 이어진다.</p></li>
+    </ol>
 
-      <div>
-        <div style="font-size: 14px; letter-spacing: 0.16em; color: var(--gold); text-transform: uppercase; margin-bottom: 12px; font-weight: 500;">Role</div>
-        <div style="color: #F5F0E8; font-size: 24px; font-weight: 900;">Visual Engineer</div>
-        <div style="font-size: 20px; color: #D8CFC4; margin-top: 4px;">Package & 3D Designer</div>
-        <div style="font-size: 20px; color: #D8CFC4; margin-top: 4px;">Merchandising</div>
-      </div>
-
-      <div>
-        <div style="font-size: 14px; letter-spacing: 0.16em; color: var(--gold); text-transform: uppercase; margin-bottom: 12px; font-weight: 500;">Experience</div>
-        <div style="color: #D8CFC4; font-size: 20px; line-height: 1.7;">
-          <span style="color: #F5F0E8; font-weight: 700; margin-right: 8px;">2025</span> Adex 전시 보조 디자이너<br>
-          <span style="color: #F5F0E8; font-weight: 700; margin-right: 8px;">2026</span> 한국폴리텍대학교 서울정수캠퍼스 재 <br>
-          <span style="color: #F5F0E8; font-weight: 700; margin-right: 8px;">2027</span> 추가 예정
-        </div>
-      </div>
-
-    </div>
-    <!-- 프로필 정보 영역 끝 -->
+    <dl class="profile reveal">
+      <div><dt>Name</dt><dd><strong>김민성</strong>2004.09.23</dd></div>
+      <div><dt>Role</dt><dd><span class="big">Visual Engineer</span><br>Package &amp; 3D Designer<br>Merchandising</dd></div>
+      <div><dt>Experience</dt><dd><ul>
+        <li><em>2026</em>벳큐어 쇼핑몰 홈페이지 제작</li>
+        <li><em>2025</em>Adex 전시 보조 디자이너</li>
+        <li><em>2025</em>고양축산농협 유튜브 월간 뉴스토픽</li>
+        <li><em>2023</em>도무스 도어핸들 설명 영상</li>
+        <li><em>2022</em>일산그린컴퓨터학원 디자인 대회 우승</li>
+      </ul></dd></div>
+      <div><dt>Education</dt><dd>한국폴리텍대학교<br>서울정수캠퍼스 시각디자인<br><em>2027.02</em>졸업 예정</dd>
+        <dt style="margin-top:28px">Certificate</dt><dd>컴퓨터그래픽스운용기능사<br>GTQ 그래픽·일러스트·인디자인 1급</dd></div>
+    </dl>
   </div>
 </section>
 
 <!-- CHARIOT MORIARTY -->
 <section id="chariot" class="block">
-  <div class="pad works-intro reveal">
-    <span class="lbl">Selected Work · 01</span>
-    <p class="proj-desc">빅토리안 여성 탐정 IP를 중심으로 한 팝업스토어. 굿즈 라인업, 패키지, 캐릭터 인터랙션까지 — 하나의 세계관을 물리적 경험으로 옮긴 프로젝트.</p>
-    <div class="hproj">
+  <div class="pad works-intro">
+    <div class="hproj reveal">
       <div class="title">CHARIOT<br>MORIARTY</div>
       <div class="year">2026</div>
       <div class="wing l"></div>
@@ -391,15 +502,31 @@
         <span class="slot has-ic"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNzkiIGhlaWdodD0iNzYiIHZpZXdCb3g9IjAgMCA3OSA3NiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTY3LjQgMEgxMS4yMUM1LjAxODg5IDAgMCA1LjAxODg5IDAgMTEuMjFWNjQuNDVDMCA3MC42NDExIDUuMDE4ODkgNzUuNjYgMTEuMjEgNzUuNjZINjcuNEM3My41OTExIDc1LjY2IDc4LjYxIDcwLjY0MTEgNzguNjEgNjQuNDVWMTEuMjFDNzguNjEgNS4wMTg4OSA3My41OTExIDAgNjcuNCAwWiIgZmlsbD0iIzA2MEIxRSIvPgo8cGF0aCBkPSJNMTYuMjQ5OCA0Ny4xNDAyQzE4Ljc2OTggNDguNDIwMiAyMi42NDk4IDQ5LjcyMDIgMjYuODM5OCA0OS43MjAyQzMxLjAyOTggNDkuNzIwMiAzMy4xMzk4IDQ4LjIwMDIgMzMuMTM5OCA0NS44MDAyQzMzLjEzOTggNDMuNjgwMiAzMS4yOTk4IDQyLjM3MDIgMjYuMzE5OCA0MC45NzAyQzE5LjYwOTggMzkuMTEwMiAxNC43NDk4IDM1Ljk2MDIgMTQuNzQ5OCAyOS45NjAyQzE0Ljc0OTggMjMuNjIwMiAyMC42Mzk4IDE4LjkzMDIgMjkuODc5OCAxOC45MzAyQzM0Ljc5OTggMTguOTMwMiAzOC4xODk4IDE5LjgxMDIgNDAuNzk5OCAyMC45NDAyTDM4LjY2OTggMjcuNzMwMkMzNy4wMjk4IDI3LjAzMDIgMzMuOTE5OCAyNS44NDAyIDI5LjcxOTggMjUuODQwMkMyNS43ODk4IDI1Ljg0MDIgMjMuOTI5OCAyNy40NDAyIDIzLjkyOTggMjkuMjkwMkMyMy45Mjk4IDMxLjY1MDIgMjYuMzQ5OCAzMi42MzAyIDMxLjU0OTggMzQuMjMwMkMzOC44MTk4IDM2LjQ4MDIgNDIuMzU5OCAzOS43MjAyIDQyLjM1OTggNDUuMzIwMkM0Mi4zNTk4IDUxLjIxMDIgMzcuNjA5OCA1Ni43MzAyIDI2LjE0OTggNTYuNzMwMkMyMS40Mzk4IDU2LjczMDIgMTYuNjg5OCA1NS40ODAyIDE0LjI5OTggNTQuMTkwMkwxNi4yNTk4IDQ3LjE1MDJMMTYuMjQ5OCA0Ny4xNDAyWiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTU3Ljg4OTYgMjEuODgwNFYyOS41ODA0SDY0LjMwOTZWMzYuMDAwNEg1Ny44ODk2VjQ0Ljc2MDRDNTcuODg5NiA0OC4wMDA0IDU4LjUzOTYgNDkuNzEwNCA2MS40Njk2IDQ5LjcxMDRDNjIuNjk5NiA0OS43MTA0IDYzLjY0OTYgNDkuNTgwNCA2NC4yMDk2IDQ5LjQ0MDRMNjQuMjc5NiA1NS45NDA0QzYzLjEzOTYgNTYuMzYwNCA2MC45Mzk2IDU2LjczMDQgNTguMzc5NiA1Ni43MzA0QzU1LjM5OTYgNTYuNzMwNCA1Mi45NDk2IDU1LjY1MDQgNTEuNTQ5NiA1NC4yMzA0QzQ5LjkyOTYgNTIuNjAwNCA0OS4xNjk2IDQ5LjkyMDQgNDkuMTY5NiA0Ni4yODA0VjM2LjAwMDRINDUuMzY5NlYyOS41ODA0SDQ5LjE2OTZWMjMuODAwNEw1Ny44Njk2IDIxLjg4MDRINTcuODg5NloiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPgo=" alt="Substance Painter"></span>
       </div>
     </div>
+    <div class="proj-info reveal">
+      <p class="proj-desc">빅토리안 여성 탐정 IP를 중심으로 한 팝업스토어. 굿즈 라인업, 패키지, 캐릭터 인터랙션까지 — 하나의 세계관을 물리적 경험으로 옮긴 프로젝트.</p>
+      <dl class="facts"><div><dt>Year</dt><dd>2026 졸업전시</dd></div><div><dt>Scope</dt><dd>캐릭터 3D · 굿즈 · 패키지</dd></div></dl>
+    </div>
+
+    <div class="goods reveal">
+      <div class="goods-head">
+        <h3>Goods</h3>
+        <p>캐릭터 3D와 같은 세계에서 나온 아크릴 굿즈. 칼선 작업까지 마친 상태다.</p>
+      </div>
+      <div class="goods-row">
+        <figure><div class="obj"><img src="imgs/cg_smile.webp" alt="채리엇 SD 웃음 키링" loading="lazy"></div><figcaption><b>SD 키링</b>채리엇 · 웃음</figcaption></figure>
+        <figure><div class="obj"><img src="imgs/cg_chubby.webp" alt="채리엇 SD 뚱 키링" loading="lazy"></div><figcaption><b>SD 키링</b>채리엇 · 뚱</figcaption></figure>
+        <figure><div class="obj"><img src="imgs/cg_assist.webp" alt="조수 SD 키링" loading="lazy"></div><figcaption><b>SD 키링</b>조수</figcaption></figure>
+        <figure><div class="obj"><img src="imgs/cg_study.webp" alt="원형 서재 아크릴" loading="lazy"></div><figcaption><b>원형 서재</b>아크릴 스탠드</figcaption></figure>
+        <figure><div class="obj"><img src="imgs/cg_greenhouse.webp" alt="온실 디오라마" loading="lazy"></div><figcaption><b>온실 디오라마</b>아크릴</figcaption></figure>
+      </div>
+    </div>
   </div>
 </section>
 
 <!-- PACKAGING THE CITY -->
 <section id="packaging" class="block">
-  <div class="pad works-intro reveal">
-    <span class="lbl">Selected Work · 02</span>
-    <p class="proj-desc">패키지를 하나의 공간으로 재해석한 가상 전시 브랜딩. 병의 실루엣과 입체적인 타이포그래피를 건물 래핑, 옥외 매체, 인쇄물까지 넓혀 도시 전체를 하나의 패키지처럼 다뤘다.</p>
-    <div class="hproj">
+  <div class="pad works-intro">
+    <div class="hproj reveal">
       <div class="title">PACKAGING<br>THE CITY</div>
       <div class="year">2026</div>
       <div class="wing l"></div>
@@ -416,17 +543,26 @@
         <span class="slot has-ic"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNzkiIGhlaWdodD0iNzUiIHZpZXdCb3g9IjAgMCA3OSA3NSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTY3LjQgMEgxMS4yMUM1LjAxODg5IDAgMCA0LjkxNDMzIDAgMTAuOTc2NVY2My4xMDczQzAgNjkuMTY5NCA1LjAxODg5IDc0LjA4MzggMTEuMjEgNzQuMDgzOEg2Ny40QzczLjU5MTEgNzQuMDgzOCA3OC42MSA2OS4xNjk0IDc4LjYxIDYzLjEwNzNWMTAuOTc2NUM3OC42MSA0LjkxNDMzIDczLjU5MTEgMCA2Ny40IDBaIiBmaWxsPSJ3aGl0ZSIvPgo8ZyBjbGlwLXBhdGg9InVybCgjY2xpcDBfNThfOTUpIj4KPHBhdGggZD0iTTE5IDU4LjY2NjhDMTkgNTIuOTU5NyAyMy41ODg5IDQ4LjMzMzUgMjkuMjUgNDguMzMzNUgzOS41VjU4LjY2NjhDMzkuNSA2NC4zNzM5IDM0LjkxMTEgNjkuMDAwMiAyOS4yNSA2OS4wMDAyQzIzLjU4ODkgNjkuMDAwMiAxOSA2NC4zNzM5IDE5IDU4LjY2NjhaIiBmaWxsPSIjMjRDQjcxIi8+CjxwYXRoIGQ9Ik0zOS41IDdWMjcuNjY2N0g0OS43NUM1NS40MTExIDI3LjY2NjcgNjAgMjMuMDQwNCA2MCAxNy4zMzMzQzYwIDExLjYyNjIgNTUuNDExMSA3IDQ5Ljc1IDdIMzkuNVoiIGZpbGw9IiNGRjcyMzciLz4KPHBhdGggZD0iTTQ5LjY2NSA0OC4zMzMyQzU1LjMyNiA0OC4zMzMyIDU5LjkxNSA0My43MDY4IDU5LjkxNSAzNy45OTk4QzU5LjkxNSAzMi4yOTI5IDU1LjMyNiAyNy42NjY1IDQ5LjY2NSAyNy42NjY1QzQ0LjAwNDEgMjcuNjY2NSAzOS40MTUgMzIuMjkyOSAzOS40MTUgMzcuOTk5OEMzOS40MTUgNDMuNzA2OCA0NC4wMDQxIDQ4LjMzMzIgNDkuNjY1IDQ4LjMzMzJaIiBmaWxsPSIjMDBCNkZGIi8+CjxwYXRoIGQ9Ik0xOSAxNy4zMzMzQzE5IDIzLjA0MDQgMjMuNTg4OSAyNy42NjY3IDI5LjI1IDI3LjY2NjdIMzkuNVY3SDI5LjI1QzIzLjU4ODkgNyAxOSAxMS42MjYyIDE5IDE3LjMzMzNaIiBmaWxsPSIjRkYzNzM3Ii8+CjxwYXRoIGQ9Ik0xOSAzNy45OTk4QzE5IDQzLjcwNjkgMjMuNTg4OSA0OC4zMzMyIDI5LjI1IDQ4LjMzMzJIMzkuNVYyNy42NjY1SDI5LjI1QzIzLjU4ODkgMjcuNjY2NSAxOSAzMi4yOTI3IDE5IDM3Ljk5OThaIiBmaWxsPSIjODc0RkZGIi8+CjwvZz4KPGRlZnM+CjxjbGlwUGF0aCBpZD0iY2xpcDBfNThfOTUiPgo8cmVjdCB3aWR0aD0iNDEiIGhlaWdodD0iNjIiIGZpbGw9IndoaXRlIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxOSA3KSIvPgo8L2NsaXBQYXRoPgo8L2RlZnM+Cjwvc3ZnPgo=" alt="Figma"></span>
       </div>
     </div>
+    <div class="proj-info reveal">
+      <p class="proj-desc">패키지를 하나의 공간으로 재해석한 가상 전시 브랜딩. 병의 실루엣과 입체적인 타이포그래피를 건물 래핑, 옥외 매체, 인쇄물까지 넓혀 도시 전체를 하나의 패키지처럼 다뤘다.</p>
+      <dl class="facts"><div><dt>Year</dt><dd>2026</dd></div><div><dt>Scope</dt><dd>전시 브랜딩 · 옥외 · 인쇄물</dd></div></dl>
+    </div>
   </div>
 </section>
 
 <!-- 기타 프로젝트 -->
 <section id="works" class="block">
   <div class="pad reveal">
-    <span class="lbl" style="color:var(--gold)">More Works</span>
+    <h2 class="h2">More Works</h2>
     <div class="wgrid">
+      <a class="wcard wide reveal" href="lab/?m=third" target="_blank" rel="noopener">
+        <div class="thumb"><img class="kv" src="imgs/touchable.webp" alt="Touchable Characters — 3rd_children" loading="lazy"><span class="touch"><i></i>TOUCH</span></div>
+        <div class="meta"><div><div class="t">Touchable Characters</div><div class="tag">3D · Rigging · Web Interactive</div></div>
+          <div class="wtools"><span class="slot has-ic"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNzkiIGhlaWdodD0iNzUiIHZpZXdCb3g9IjAgMCA3OSA3NSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTY3LjQgMEgxMS4yMUM1LjAxODg5IDAgMCA0LjkxNDMzIDAgMTAuOTc2NVY2My4xMDczQzAgNjkuMTY5NCA1LjAxODg5IDc0LjA4MzggMTEuMjEgNzQuMDgzOEg2Ny40QzczLjU5MTEgNzQuMDgzOCA3OC42MSA2OS4xNjk0IDc4LjYxIDYzLjEwNzNWMTAuOTc2NUM3OC42MSA0LjkxNDMzIDczLjU5MTEgMCA2Ny40IDBaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNNTYuNjQzOSAzMy4zNDA0QzU0Ljc4OTcgMzEuODY5OCA1Mi4yOCAzMC45NzQ2IDQ5LjU2MjYgMzAuOTc0NkM0Ni44MjkxIDMwLjk3NDYgNDQuMzM1NSAzMS44Njk4IDQyLjQ4MTIgMzMuMzQwNEM0MC41OTUgMzQuODI3IDM5LjMzMjIgMzYuOTM3IDM5LjE4ODMgMzkuMzM0OEMzOS4wNDQ1IDQxLjc5NjQgNDAuMDk5NSA0NC4wODIzIDQxLjk1MzcgNDUuNzYwN0M0My44NCA0Ny40ODcxIDQ2LjU0MTQgNDguNTU4MSA0OS41NjI2IDQ4LjU1ODFDNTIuNTgzNyA0OC41NTgxIDU1LjI2OTIgNDcuNDcxMSA1Ny4xNzE0IDQ1Ljc2MDdDNTkuMDI1NyA0NC4wNjYzIDYwLjA4MDcgNDEuNzgwNSA1OS45MzY4IDM5LjMzNDhDNTkuNzkzIDM2Ljk1MyA1OC41MzAyIDM0Ljg0MyA1Ni42NDM5IDMzLjM0MDRaIiBmaWxsPSIjMDE1NzlCIi8+CjxwYXRoIGQ9Ik03NC4xMzE4IDM4Ljg1NTZDNzMuNzE2MiAzNS45NDYzIDcyLjcwOTEgMzMuMjEyOSA3MS4xNTg2IDMwLjcxOTJDNjkuNzM1OSAyOC40MzM0IDY3LjkxMzYgMjYuNDE5MyA2NS43MjM3IDI0LjcyNDlMNjUuNjU5NyAyNC43MDg5QzY1LjYxMTggMjQuNjc2OSA2NS41Nzk4IDI0LjYyOSA2NS41MzE5IDI0LjU4MUw0Mi43NjkzIDcuNzAwODdDNDEuMzk0NSA2LjU5NzkxIDM5LjM4MDQgNi44MjE3IDM4LjI3NzUgOC4xOTY0MUMzNy4xNzQ1IDkuNTcxMTEgMzcuMzk4MyAxMS41ODUyIDM4Ljc3MyAxMi42ODgyTDQ4LjM0OCAxOS43ODU1SDE3LjU5MjlDMTUuMzg3IDE5Ljc4NTUgMTMuNTk2NyAyMS41NzU4IDEzLjU5NjcgMjMuNzgxOEMxMy41OTY3IDI1Ljk4NzcgMTUuMzg3IDI3Ljc3OCAxNy41OTI5IDI3Ljc3OEgyOS4wMjIyTDUuMzk2MzcgNDcuOTE5MUMzLjcxNzk1IDQ5LjM1NzcgMy41MjYxMyA1MS44ODM0IDQuOTY0NzggNTMuNTQ1OEM1Ljc0ODA0IDU0LjQ3MjkgNi44NjY5OSA1NC45MzY1IDguMDAxOTIgNTQuOTM2NUM4LjkyOTA1IDU0LjkzNjUgOS44NDAxOSA1NC42MTY4IDEwLjYwNzUgNTMuOTc3NEwyNC45MTQgNDEuNzE2OUMyNC44ODIxIDQzLjAxMTcgMjQuODUwMSA0NC4xNzg2IDI0Ljg2NjEgNDQuNTMwM0MyNC44NjYxIDUwLjE1NyAzMS4xODAxIDY0LjU0MzUgNDkuODY2NiA2NC41NDM1QzYzLjE2NjEgNjQuNTQzNSA3NC4yOTE2IDU2LjU1MSA3NC4yOTE2IDQzLjM0NzRDNzQuNDAzNSA0MS44NjA4IDc0LjM1NTYgNDAuMzU4MiA3NC4xNDc4IDM4Ljg1NTZINzQuMTMxOFpNNjMuOTk3MyA0NC4wMDI4QzYzLjM1NzkgNDUuNzQ1MSA2Mi4zMTg5IDQ3LjM1OTYgNjAuODk2MiA0OC43ODIzQzU4LjAwMjkgNTEuNjkxNSA1My45NTg3IDUzLjMzOCA0OS41NjI5IDUzLjMzOEM0NS4xNjcgNTMuMzM4IDQxLjEyMjggNTEuNzA3NSAzOC4yMjk1IDQ4LjgxNDJDMzYuODA2OSA0Ny4zOTE2IDM1Ljc4MzggNDUuNzc3MSAzNS4xMjg0IDQ0LjAzNDdDMzQuNTA1IDQyLjMyNDMgMzQuMjQ5MyA0MC41MzQgMzQuNDI1MSAzOC43MTE3QzM0LjU4NDkgMzYuOTIxNCAzNS4xMTI0IDM1LjIyNyAzNS45NzU2IDMzLjY5MjVDMzYuODIyOCAzMi4xNzM5IDM3Ljk4OTcgMzAuODE1MiAzOS40MTI0IDI5LjY2NDJDNDIuMjI1OCAyNy40MTA0IDQ1LjgwNjQgMjYuMTc5NSA0OS41NDY5IDI2LjE3OTVDNTMuMzAzNCAyNi4xNzk1IDU2Ljg2OCAyNy4zOTQ0IDU5LjY5NzMgMjkuNjMyM0M2MS4xMzYgMzAuNzgzMiA2Mi4yODY5IDMyLjE0MTkgNjMuMTM0MSAzMy42NDQ1QzYzLjk5NzMgMzUuMTc5MSA2NC41MjQ4IDM2Ljg3MzUgNjQuNjg0NyAzOC42NjM4QzY0Ljg0NDUgNDAuNDg2MSA2NC42MDQ3IDQyLjI5MjQgNjMuOTgxMyA0NC4wMDI4SDYzLjk5NzNaIiBmaWxsPSIjRkY2RDAwIi8+Cjwvc3ZnPgo=" alt="Blender"></span><span class="slot has-ic light"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjMiIGhlaWdodD0iNjMiIHZpZXdCb3g9IjAgMCA2MyA2MyIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzU2Xzg3KSI+CjxwYXRoIGQ9Ik01Mi4zNjIgNTAuNDc0OEw0MS4wNTIzIDMxLjVMNTIuMzYyIDEyLjQ2MjlMNTcuODI5NCAzMS41TDUyLjM2MiA1MC40NzQ4Wk0yNy4xNDk1IDQ4LjYyMDlMMTIuOTE4NyAzNC42MTU3SDM1LjU4NDlMNDYuOTEwMiA1My41NDM4TDI3LjE0OTUgNDguNjIwOVpNMjcuMTQ5NSAxNC4yNTQ1TDQ2Ljg0NzggOS4zMzE2TDM1LjUyMjQgMjguMzg0M0gxMi44NTYyTDI3LjE0OTUgMTQuMjU0NVpNNTYuMDc5OCAwTDMwLjMzNjIgNi42Njc2NkwyNi41MDkgMTMuMjEwN0wxOC43NzY2IDEzLjE0ODRMMCAzMS41TDE4Ljc3NjYgNDkuNzg5M0wyNi41MDkgNDkuNzI3TDMwLjMzNjIgNTYuMjdMNTYuMDc5OCA2Mi45ODQ0TDYzIDM3Ljc3ODJMNTkuMTI2IDMxLjQ4NDRMNjMgMjUuMTc1MUw1Ni4wNzk4IDBaIiBmaWxsPSJibGFjayIvPgo8L2c+CjxkZWZzPgo8Y2xpcFBhdGggaWQ9ImNsaXAwXzU2Xzg3Ij4KPHJlY3Qgd2lkdGg9IjYzIiBoZWlnaHQ9IjYzIiBmaWxsPSJ3aGl0ZSIvPgo8L2NsaXBQYXRoPgo8L2RlZnM+Cjwvc3ZnPgo=" alt="Unity"></span></div></div>
+      </a>
       <div class="wcard reveal">
         <div class="thumb"><!-- 썸네일: src="" 안에 경로만 넣으면 자동 표시 --><img class="kv" src="imgs/domus.webp" alt="Domus Door Handle — Thumbnail" loading="lazy">Thumbnail</div>
-        <div class="meta"><div><div class="t">Domus Door Handle</div><div class="tag">Modeling · Animating</div></div>
+        <div class="meta"><div><div class="t">Domus Door Handle</div><div class="tag">Modeling · Animating<em>2023</em></div></div>
           <div class="wtools"><span class="slot has-ic"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNzYiIGhlaWdodD0iNzYiIHZpZXdCb3g9IjAgMCA3NiA3NiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTY0LjE0IDBIMTAuOTRDNC44OTgwMSAwIDAgNC44OTgwMSAwIDEwLjk0VjY0LjQ0QzAgNzAuNDgyIDQuODk4MDEgNzUuMzggMTAuOTQgNzUuMzhINjQuMTRDNzAuMTgyIDc1LjM4IDc1LjA4IDcwLjQ4MiA3NS4wOCA2NC40NFYxMC45NEM3NS4wOCA0Ljg5ODAxIDcwLjE4MiAwIDY0LjE0IDBaIiBmaWxsPSIjMzAwNTA1Ii8+CjxwYXRoIGQ9Ik0yNS4wNjk5IDQ2LjY4OThMMjIuMjk5OSA1Ni4wMDk4SDEzLjYyOTlMMjUuMjg5OSAyMS4wMDk4SDM2LjMzOTlMNDguNTQ5OSA1Ni4wMDk4SDM5LjQyOTlMMzYuMzQ5OSA0Ni42ODk4SDI1LjA3OTlIMjUuMDY5OVpNMzQuOTc5OSA0MC41Nzk4TDMyLjQ2OTkgMzMuMDk5OEMzMS43Nzk5IDMxLjA0OTggMzEuMTA5OSAyOC43Mjk4IDMwLjUxOTkgMjYuNzY5OEgzMC40MTk5QzI5Ljg1OTkgMjguNzM5OCAyOS4zMjk5IDMxLjA3OTggMjguNzA5OSAzMy4xMDk4TDI2LjM0OTkgNDAuNTc5OEgzNC45Nzk5WiIgZmlsbD0iI0VEOEMyRiIvPgo8cGF0aCBkPSJNNjEuNDU5NyAyMy40MTk5QzYxLjQ1OTcgMjUuNjI5OSA1OS44MTk3IDI3LjQ0OTkgNTYuOTk5NyAyNy40NDk5QzU0LjE3OTcgMjcuNDQ5OSA1Mi42NTk3IDI1LjYxOTkgNTIuNjU5NyAyMy40MTk5QzUyLjY1OTcgMjEuMjE5OSA1NC4zMTk3IDE5LjM3OTkgNTcuMDU5NyAxOS4zNzk5QzU5Ljc5OTcgMTkuMzc5OSA2MS40MDk3IDIxLjE1OTkgNjEuNDQ5NyAyMy40MTk5SDYxLjQ1OTdaTTUyLjkxOTcgNTUuOTk5OVYzMC41ODk5SDYxLjE1OTdWNTUuOTk5OUg1Mi45MTk3WiIgZmlsbD0iI0VEOEMyRiIvPgo8L3N2Zz4K" alt="Illustrator"></span><span class="slot has-ic"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNzkiIGhlaWdodD0iNzYiIHZpZXdCb3g9IjAgMCA3OSA3NiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTY3LjQzIDBIMTEuMTZDNC45OTY1IDAgMCA0Ljk5NjUgMCAxMS4xNlY2My44OUMwIDcwLjA1MzUgNC45OTY1IDc1LjA1IDExLjE2IDc1LjA1SDY3LjQzQzczLjU5MzUgNzUuMDUgNzguNTkgNzAuMDUzNSA3OC41OSA2My44OVYxMS4xNkM3OC41OSA0Ljk5NjUgNzMuNTkzNSAwIDY3LjQzIDBaIiBmaWxsPSIjMTMxRjM1Ii8+CjxwYXRoIGQ9Ik0xMi40OSAxOS4xQzE1LjI3IDE4LjY3IDE5LjI0IDE4LjI5IDI1LjE4IDE4LjI5QzMwLjY2IDE4LjI5IDM0LjUzIDE5LjQzIDM3LjA1IDIxLjM2QzM5LjUxIDIzLjE4IDQxLjI3IDI2LjMzIDQxLjI3IDMwLjE4QzQxLjI3IDMzLjcyIDQwLjA5IDM2Ljk0IDM3Ljc3IDM5QzM0LjY5IDQxLjggMzAuMiA0My4xIDI0LjYgNDMuMUMyMy4yNyA0My4xIDIyLjEgNDMgMjEuMjQgNDIuODVWNTYuMDhIMTIuNDhWMTkuMUgxMi40OVpNMjEuMjUgMzYuMDhDMjIuMDYgMzYuMjcgMjMuMDkgMzYuMzUgMjQuNTkgMzYuMzVDMjkuMzYgMzYuMzUgMzIuNTEgMzQuMTkgMzIuNTEgMzAuMjlDMzIuNTEgMjYuNzggMjkuODEgMjQuOTEgMjUuMjUgMjQuOTFDMjMuMjUgMjQuOTEgMjEuOTIgMjUuMDYgMjEuMjUgMjUuMTlWMzYuMDhaIiBmaWxsPSIjMDBCRUYzIi8+CjxwYXRoIGQ9Ik00NS41OSA0OC40NEM0Ny4yOSA0OS40OSA1MC45NCA1MC42NiA1My42MSA1MC42NkM1Ni4yOCA1MC42NiA1Ny40OCA0OS43OSA1Ny40OCA0OC40N0M1Ny40OCA0Ny4wNyA1Ni42IDQ2LjQ0IDUzLjIyIDQ1LjVDNDcuMTcgNDMuODYgNDQuNjkgNDAuNyA0NC43NCAzNy4yN0M0NC43NCAzMi4wOSA0OS4zMSAyOC4yMSA1Ni40OSAyOC4yMUM1OS45OCAyOC4yMSA2My4xMyAyOS4wMiA2NC44NSAyOS45TDYzLjMyIDM1Ljg5QzYyLjA0IDM1LjIzIDU5LjMxIDM0LjIxIDU2LjczIDM0LjIxQzU0LjYgMzQuMjEgNTMuMzEgMzQuOTQgNTMuMzEgMzYuMzZDNTMuMzEgMzcuNyA1NC41NCAzOC4zOCA1OC4xMyAzOS40MUM2My42NyA0MC45OSA2Ni4wNiA0My41OCA2Ni4xIDQ3Ljg1QzY2LjEgNTIuNzYgNjIuMTUgNTYuNzUgNTMuNjUgNTYuNzVDNDkuNjggNTYuNzUgNDYuMzMgNTUuODggNDMuOTggNTQuNzJMNDUuNTkgNDguNDRaIiBmaWxsPSIjMDBCRUYzIi8+Cjwvc3ZnPgo=" alt="Photoshop"></span></div></div>
       </div>
       <div class="wcard reveal d1">
@@ -444,11 +580,6 @@
         <div class="meta"><div><div class="t">White Night Book</div><div class="tag">Illustration</div></div>
           <div class="wtools"><span class="slot has-ic"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNzYiIGhlaWdodD0iNzYiIHZpZXdCb3g9IjAgMCA3NiA3NiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTY0LjE0IDBIMTAuOTRDNC44OTgwMSAwIDAgNC44OTgwMSAwIDEwLjk0VjY0LjQ0QzAgNzAuNDgyIDQuODk4MDEgNzUuMzggMTAuOTQgNzUuMzhINjQuMTRDNzAuMTgyIDc1LjM4IDc1LjA4IDcwLjQ4MiA3NS4wOCA2NC40NFYxMC45NEM3NS4wOCA0Ljg5ODAxIDcwLjE4MiAwIDY0LjE0IDBaIiBmaWxsPSIjMzAwNTA1Ii8+CjxwYXRoIGQ9Ik0yNS4wNjk5IDQ2LjY4OThMMjIuMjk5OSA1Ni4wMDk4SDEzLjYyOTlMMjUuMjg5OSAyMS4wMDk4SDM2LjMzOTlMNDguNTQ5OSA1Ni4wMDk4SDM5LjQyOTlMMzYuMzQ5OSA0Ni42ODk4SDI1LjA3OTlIMjUuMDY5OVpNMzQuOTc5OSA0MC41Nzk4TDMyLjQ2OTkgMzMuMDk5OEMzMS43Nzk5IDMxLjA0OTggMzEuMTA5OSAyOC43Mjk4IDMwLjUxOTkgMjYuNzY5OEgzMC40MTk5QzI5Ljg1OTkgMjguNzM5OCAyOS4zMjk5IDMxLjA3OTggMjguNzA5OSAzMy4xMDk4TDI2LjM0OTkgNDAuNTc5OEgzNC45Nzk5WiIgZmlsbD0iI0VEOEMyRiIvPgo8cGF0aCBkPSJNNjEuNDU5NyAyMy40MTk5QzYxLjQ1OTcgMjUuNjI5OSA1OS44MTk3IDI3LjQ0OTkgNTYuOTk5NyAyNy40NDk5QzU0LjE3OTcgMjcuNDQ5OSA1Mi42NTk3IDI1LjYxOTkgNTIuNjU5NyAyMy40MTk5QzUyLjY1OTcgMjEuMjE5OSA1NC4zMTk3IDE5LjM3OTkgNTcuMDU5NyAxOS4zNzk5QzU5Ljc5OTcgMTkuMzc5OSA2MS40MDk3IDIxLjE1OTkgNjEuNDQ5NyAyMy40MTk5SDYxLjQ1OTdaTTUyLjkxOTcgNTUuOTk5OVYzMC41ODk5SDYxLjE1OTdWNTUuOTk5OUg1Mi45MTk3WiIgZmlsbD0iI0VEOEMyRiIvPgo8L3N2Zz4K" alt="Illustrator"></span><span class="slot has-ic"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNzkiIGhlaWdodD0iNzYiIHZpZXdCb3g9IjAgMCA3OSA3NiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTY3LjQzIDBIMTEuMTZDNC45OTY1IDAgMCA0Ljk5NjUgMCAxMS4xNlY2My44OUMwIDcwLjA1MzUgNC45OTY1IDc1LjA1IDExLjE2IDc1LjA1SDY3LjQzQzczLjU5MzUgNzUuMDUgNzguNTkgNzAuMDUzNSA3OC41OSA2My44OVYxMS4xNkM3OC41OSA0Ljk5NjUgNzMuNTkzNSAwIDY3LjQzIDBaIiBmaWxsPSIjMTMxRjM1Ii8+CjxwYXRoIGQ9Ik0xMi40OSAxOS4xQzE1LjI3IDE4LjY3IDE5LjI0IDE4LjI5IDI1LjE4IDE4LjI5QzMwLjY2IDE4LjI5IDM0LjUzIDE5LjQzIDM3LjA1IDIxLjM2QzM5LjUxIDIzLjE4IDQxLjI3IDI2LjMzIDQxLjI3IDMwLjE4QzQxLjI3IDMzLjcyIDQwLjA5IDM2Ljk0IDM3Ljc3IDM5QzM0LjY5IDQxLjggMzAuMiA0My4xIDI0LjYgNDMuMUMyMy4yNyA0My4xIDIyLjEgNDMgMjEuMjQgNDIuODVWNTYuMDhIMTIuNDhWMTkuMUgxMi40OVpNMjEuMjUgMzYuMDhDMjIuMDYgMzYuMjcgMjMuMDkgMzYuMzUgMjQuNTkgMzYuMzVDMjkuMzYgMzYuMzUgMzIuNTEgMzQuMTkgMzIuNTEgMzAuMjlDMzIuNTEgMjYuNzggMjkuODEgMjQuOTEgMjUuMjUgMjQuOTFDMjMuMjUgMjQuOTEgMjEuOTIgMjUuMDYgMjEuMjUgMjUuMTlWMzYuMDhaIiBmaWxsPSIjMDBCRUYzIi8+CjxwYXRoIGQ9Ik00NS41OSA0OC40NEM0Ny4yOSA0OS40OSA1MC45NCA1MC42NiA1My42MSA1MC42NkM1Ni4yOCA1MC42NiA1Ny40OCA0OS43OSA1Ny40OCA0OC40N0M1Ny40OCA0Ny4wNyA1Ni42IDQ2LjQ0IDUzLjIyIDQ1LjVDNDcuMTcgNDMuODYgNDQuNjkgNDAuNyA0NC43NCAzNy4yN0M0NC43NCAzMi4wOSA0OS4zMSAyOC4yMSA1Ni40OSAyOC4yMUM1OS45OCAyOC4yMSA2My4xMyAyOS4wMiA2NC44NSAyOS45TDYzLjMyIDM1Ljg5QzYyLjA0IDM1LjIzIDU5LjMxIDM0LjIxIDU2LjczIDM0LjIxQzU0LjYgMzQuMjEgNTMuMzEgMzQuOTQgNTMuMzEgMzYuMzZDNTMuMzEgMzcuNyA1NC41NCAzOC4zOCA1OC4xMyAzOS40MUM2My42NyA0MC45OSA2Ni4wNiA0My41OCA2Ni4xIDQ3Ljg1QzY2LjEgNTIuNzYgNjIuMTUgNTYuNzUgNTMuNjUgNTYuNzVDNDkuNjggNTYuNzUgNDYuMzMgNTUuODggNDMuOTggNTQuNzJMNDUuNTkgNDguNDRaIiBmaWxsPSIjMDBCRUYzIi8+Cjwvc3ZnPgo=" alt="Photoshop"></span></div></div>
       </div>
-      <a class="wcard wide reveal" href="lab/?m=third" target="_blank" rel="noopener">
-        <div class="thumb"><img class="kv" src="imgs/touchable.webp" alt="Touchable Characters — 3rd_children" loading="lazy"><span class="touch"><i></i>TOUCH</span></div>
-        <div class="meta"><div><div class="t">Touchable Characters</div><div class="tag">3D · Rigging · Web Interactive</div></div>
-          <div class="wtools"><span class="slot has-ic"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNzkiIGhlaWdodD0iNzUiIHZpZXdCb3g9IjAgMCA3OSA3NSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTY3LjQgMEgxMS4yMUM1LjAxODg5IDAgMCA0LjkxNDMzIDAgMTAuOTc2NVY2My4xMDczQzAgNjkuMTY5NCA1LjAxODg5IDc0LjA4MzggMTEuMjEgNzQuMDgzOEg2Ny40QzczLjU5MTEgNzQuMDgzOCA3OC42MSA2OS4xNjk0IDc4LjYxIDYzLjEwNzNWMTAuOTc2NUM3OC42MSA0LjkxNDMzIDczLjU5MTEgMCA2Ny40IDBaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNNTYuNjQzOSAzMy4zNDA0QzU0Ljc4OTcgMzEuODY5OCA1Mi4yOCAzMC45NzQ2IDQ5LjU2MjYgMzAuOTc0NkM0Ni44MjkxIDMwLjk3NDYgNDQuMzM1NSAzMS44Njk4IDQyLjQ4MTIgMzMuMzQwNEM0MC41OTUgMzQuODI3IDM5LjMzMjIgMzYuOTM3IDM5LjE4ODMgMzkuMzM0OEMzOS4wNDQ1IDQxLjc5NjQgNDAuMDk5NSA0NC4wODIzIDQxLjk1MzcgNDUuNzYwN0M0My44NCA0Ny40ODcxIDQ2LjU0MTQgNDguNTU4MSA0OS41NjI2IDQ4LjU1ODFDNTIuNTgzNyA0OC41NTgxIDU1LjI2OTIgNDcuNDcxMSA1Ny4xNzE0IDQ1Ljc2MDdDNTkuMDI1NyA0NC4wNjYzIDYwLjA4MDcgNDEuNzgwNSA1OS45MzY4IDM5LjMzNDhDNTkuNzkzIDM2Ljk1MyA1OC41MzAyIDM0Ljg0MyA1Ni42NDM5IDMzLjM0MDRaIiBmaWxsPSIjMDE1NzlCIi8+CjxwYXRoIGQ9Ik03NC4xMzE4IDM4Ljg1NTZDNzMuNzE2MiAzNS45NDYzIDcyLjcwOTEgMzMuMjEyOSA3MS4xNTg2IDMwLjcxOTJDNjkuNzM1OSAyOC40MzM0IDY3LjkxMzYgMjYuNDE5MyA2NS43MjM3IDI0LjcyNDlMNjUuNjU5NyAyNC43MDg5QzY1LjYxMTggMjQuNjc2OSA2NS41Nzk4IDI0LjYyOSA2NS41MzE5IDI0LjU4MUw0Mi43NjkzIDcuNzAwODdDNDEuMzk0NSA2LjU5NzkxIDM5LjM4MDQgNi44MjE3IDM4LjI3NzUgOC4xOTY0MUMzNy4xNzQ1IDkuNTcxMTEgMzcuMzk4MyAxMS41ODUyIDM4Ljc3MyAxMi42ODgyTDQ4LjM0OCAxOS43ODU1SDE3LjU5MjlDMTUuMzg3IDE5Ljc4NTUgMTMuNTk2NyAyMS41NzU4IDEzLjU5NjcgMjMuNzgxOEMxMy41OTY3IDI1Ljk4NzcgMTUuMzg3IDI3Ljc3OCAxNy41OTI5IDI3Ljc3OEgyOS4wMjIyTDUuMzk2MzcgNDcuOTE5MUMzLjcxNzk1IDQ5LjM1NzcgMy41MjYxMyA1MS44ODM0IDQuOTY0NzggNTMuNTQ1OEM1Ljc0ODA0IDU0LjQ3MjkgNi44NjY5OSA1NC45MzY1IDguMDAxOTIgNTQuOTM2NUM4LjkyOTA1IDU0LjkzNjUgOS44NDAxOSA1NC42MTY4IDEwLjYwNzUgNTMuOTc3NEwyNC45MTQgNDEuNzE2OUMyNC44ODIxIDQzLjAxMTcgMjQuODUwMSA0NC4xNzg2IDI0Ljg2NjEgNDQuNTMwM0MyNC44NjYxIDUwLjE1NyAzMS4xODAxIDY0LjU0MzUgNDkuODY2NiA2NC41NDM1QzYzLjE2NjEgNjQuNTQzNSA3NC4yOTE2IDU2LjU1MSA3NC4yOTE2IDQzLjM0NzRDNzQuNDAzNSA0MS44NjA4IDc0LjM1NTYgNDAuMzU4MiA3NC4xNDc4IDM4Ljg1NTZINzQuMTMxOFpNNjMuOTk3MyA0NC4wMDI4QzYzLjM1NzkgNDUuNzQ1MSA2Mi4zMTg5IDQ3LjM1OTYgNjAuODk2MiA0OC43ODIzQzU4LjAwMjkgNTEuNjkxNSA1My45NTg3IDUzLjMzOCA0OS41NjI5IDUzLjMzOEM0NS4xNjcgNTMuMzM4IDQxLjEyMjggNTEuNzA3NSAzOC4yMjk1IDQ4LjgxNDJDMzYuODA2OSA0Ny4zOTE2IDM1Ljc4MzggNDUuNzc3MSAzNS4xMjg0IDQ0LjAzNDdDMzQuNTA1IDQyLjMyNDMgMzQuMjQ5MyA0MC41MzQgMzQuNDI1MSAzOC43MTE3QzM0LjU4NDkgMzYuOTIxNCAzNS4xMTI0IDM1LjIyNyAzNS45NzU2IDMzLjY5MjVDMzYuODIyOCAzMi4xNzM5IDM3Ljk4OTcgMzAuODE1MiAzOS40MTI0IDI5LjY2NDJDNDIuMjI1OCAyNy40MTA0IDQ1LjgwNjQgMjYuMTc5NSA0OS41NDY5IDI2LjE3OTVDNTMuMzAzNCAyNi4xNzk1IDU2Ljg2OCAyNy4zOTQ0IDU5LjY5NzMgMjkuNjMyM0M2MS4xMzYgMzAuNzgzMiA2Mi4yODY5IDMyLjE0MTkgNjMuMTM0MSAzMy42NDQ1QzYzLjk5NzMgMzUuMTc5MSA2NC41MjQ4IDM2Ljg3MzUgNjQuNjg0NyAzOC42NjM4QzY0Ljg0NDUgNDAuNDg2MSA2NC42MDQ3IDQyLjI5MjQgNjMuOTgxMyA0NC4wMDI4SDYzLjk5NzNaIiBmaWxsPSIjRkY2RDAwIi8+Cjwvc3ZnPgo=" alt="Blender"></span><span class="slot has-ic light"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjMiIGhlaWdodD0iNjMiIHZpZXdCb3g9IjAgMCA2MyA2MyIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzU2Xzg3KSI+CjxwYXRoIGQ9Ik01Mi4zNjIgNTAuNDc0OEw0MS4wNTIzIDMxLjVMNTIuMzYyIDEyLjQ2MjlMNTcuODI5NCAzMS41TDUyLjM2MiA1MC40NzQ4Wk0yNy4xNDk1IDQ4LjYyMDlMMTIuOTE4NyAzNC42MTU3SDM1LjU4NDlMNDYuOTEwMiA1My41NDM4TDI3LjE0OTUgNDguNjIwOVpNMjcuMTQ5NSAxNC4yNTQ1TDQ2Ljg0NzggOS4zMzE2TDM1LjUyMjQgMjguMzg0M0gxMi44NTYyTDI3LjE0OTUgMTQuMjU0NVpNNTYuMDc5OCAwTDMwLjMzNjIgNi42Njc2NkwyNi41MDkgMTMuMjEwN0wxOC43NzY2IDEzLjE0ODRMMCAzMS41TDE4Ljc3NjYgNDkuNzg5M0wyNi41MDkgNDkuNzI3TDMwLjMzNjIgNTYuMjdMNTYuMDc5OCA2Mi45ODQ0TDYzIDM3Ljc3ODJMNTkuMTI2IDMxLjQ4NDRMNjMgMjUuMTc1MUw1Ni4wNzk4IDBaIiBmaWxsPSJibGFjayIvPgo8L2c+CjxkZWZzPgo8Y2xpcFBhdGggaWQ9ImNsaXAwXzU2Xzg3Ij4KPHJlY3Qgd2lkdGg9IjYzIiBoZWlnaHQ9IjYzIiBmaWxsPSJ3aGl0ZSIvPgo8L2NsaXBQYXRoPgo8L2RlZnM+Cjwvc3ZnPgo=" alt="Unity"></span></div></div>
-      </a>
     </div>
   </div>
 </section>
@@ -456,7 +587,7 @@
 <!-- SKILLS -->
 <section id="skills" class="block">
   <div class="pad reveal">
-    <span class="lbl">skills</span>
+    <h2 class="h2">Skills</h2>
     <div class="skill-rows">
       <div class="skill-row reveal">
         <div class="cat">그래픽<small>Graphic &amp; Layout</small></div>
@@ -491,6 +622,10 @@
           <div class="ic"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNzkiIGhlaWdodD0iNzkiIHZpZXdCb3g9IjAgMCA3OSA3OSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzU2Xzc2KSI+CjxwYXRoIGQ9Ik0zOS41IDc5QzYxLjMxNTIgNzkgNzkgNjEuMzE1MiA3OSAzOS41Qzc5IDE3LjY4NDggNjEuMzE1MiAwIDM5LjUgMEMxNy42ODQ4IDAgMCAxNy42ODQ4IDAgMzkuNUMwIDYxLjMxNTIgMTcuNjg0OCA3OSAzOS41IDc5WiIgZmlsbD0iIzEzMTUyQyIvPgo8cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZD0iTTIzLjIxODIgNTYuNjcyNUMyMS4xNDk0IDUzLjM0NTEgMTguNjMyMiA1MC41NiAxNS42NzMgNDguNTk4NEMxNC43MDIyIDQ3Ljk1NTcgMTQuNDU0NSA0Ni41NDMxIDE1LjE2NDIgNDUuNjE5MkMyMC42NjA3IDM4LjQ0ODkgMjkuMDQ5NCAyMC40Nzk4IDMzLjY3NTYgMTAuMTM2MUMzNC40MzIyIDguNDQyMzQgMzcuMDI5OCA4Ljk5MTMyIDM3LjAyOTggMTAuODQ1OFYzNy40NTgxQzM0LjU5OTUgMzguNTM2IDMyLjg5OSA0MC45NzI5IDMyLjg5OSA0My44MDQ5QzMyLjg5OSA0NC43NDg5IDMzLjA4NjUgNDUuNjQ2IDMzLjQyNzkgNDYuNDYyOEwyMy4yMTgyIDU2LjY3MjVaTTI1LjcxNTQgNjEuNDA1OEMyNi43MjYzIDYzLjY2ODcgMjcuNTc2NiA2Ni4wODU2IDI4LjI2NjEgNjguNTg5NUMyOC40NzM3IDY5LjM0NiAyOS4xNDk5IDY5Ljg3NDkgMjkuOTMzMiA2OS44NzQ5SDQ5LjczNjdDNTAuNTIgNjkuODc0OSA1MS4xOTYyIDY5LjMzOTMgNTEuNDAzOCA2OC41ODk1QzUyLjA5MzMgNjYuMDg1NiA1Mi45NDM2IDYzLjY2ODcgNTMuOTU0NSA2MS40MDU4TDQ4LjcyNTggNTYuMTc3MUw0NC4zNTQgNjAuNTQ4OUM0NC40MjEgNjAuODYzNSA0NC40NjExIDYxLjE5ODMgNDQuNDYxMSA2MS41MzNDNDQuNDYxMSA2NC4wOTA1IDQyLjM5MjQgNjYuMTU5MiAzOS44MzUgNjYuMTU5MkMzNy4yNzc1IDY2LjE1OTIgMzUuMjA4OCA2NC4wOTA1IDM1LjIwODggNjEuNTMzQzM1LjIwODggNTguOTc1NiAzNy4yNzc1IDU2LjkwNjggMzkuODM1IDU2LjkwNjhDNDAuMTIyOCA1Ni45MDY4IDQwLjQxMDcgNTYuOTMzNiA0MC42ODUyIDU2Ljk4NzJMNDUuMTEwNSA1Mi41NjE4TDQyLjY4MDMgNTAuMTMxNkM0MS44MSA1MC41MjY2IDQwLjg0NTkgNTAuNzQwOCAzOS44MjgzIDUwLjc0MDhDMzguODEwNiA1MC43NDA4IDM3Ljg0NjYgNTAuNTE5OSAzNi45NzYyIDUwLjEzMTZMMjUuNzA4NyA2MS40MDU4SDI1LjcxNTRaTTU2LjQ1MTcgNTYuNjcyNUM1OC41MjA1IDUzLjM0NTEgNjEuMDM3OCA1MC41NiA2My45OTY5IDQ4LjU5ODRDNjQuOTY3NyA0Ny45NTU3IDY1LjIxNTQgNDYuNTQzMSA2NC41MDU3IDQ1LjYxOTJDNTkuMDA5MiAzOC40NDg5IDUwLjYyMDUgMjAuNDc5OCA0NS45OTQzIDEwLjEzNjFDNDUuMjM3NyA4LjQ0MjM0IDQyLjY0MDEgOC45OTEzMiA0Mi42NDAxIDEwLjg0NThWMzcuNDU4MUM0NS4wNzA0IDM4LjUzNiA0Ni43NzA5IDQwLjk3MjkgNDYuNzcwOSA0My44MDQ5QzQ2Ljc3MDkgNDQuNzQ4OSA0Ni41ODM0IDQ1LjY0NiA0Ni4yNDIgNDYuNDYyOEw1MC41MzM0IDUwLjc1NDJMNTYuNDUxNyA1Ni42NzI1WiIgZmlsbD0iI0Y1RjNDMiIvPgo8L2c+CjxkZWZzPgo8Y2xpcFBhdGggaWQ9ImNsaXAwXzU2Xzc2Ij4KPHJlY3Qgd2lkdGg9Ijc5IiBoZWlnaHQ9Ijc5IiBmaWxsPSJ3aGl0ZSIvPgo8L2NsaXBQYXRoPgo8L2RlZnM+Cjwvc3ZnPgo=" alt="NovelAI" title="NovelAI"></div>
         </div>
       </div>
+      <div class="skill-row reveal">
+        <div class="cat">웹<small>Web &amp; Interactive</small></div>
+        <div class="chips"><span>HTML · CSS · JS</span><span>Three.js</span></div>
+      </div>
     </div>
   </div>
 </section>
@@ -498,10 +633,13 @@
 <!-- CONTACT -->
 <section id="contact" class="block">
   <div class="pad reveal">
-    <span class="lbl" style="color:var(--gold)">Let's build something</span>
-    <h2>You Can Touch.</h2>
-    <a class="cta" href="mailto:kimminsung336@gmail.com">이메일 보내기 →</a>
-    <div class="copy">© Minseong Portfolio</div>
+    <h2>Let's build something<br><span>you can touch.</span></h2>
+    <p class="mail">kimminsung336@gmail.com</p>
+    <div class="actions">
+      <a class="cta" href="mailto:kimminsung336@gmail.com">메일 쓰기</a>
+      <button class="copybtn" id="copymail" type="button">주소 복사</button>
+    </div>
+    <div class="copy">© 2026 김민성</div>
   </div>
 </section>
 
@@ -676,6 +814,7 @@ window.addEventListener('load', ()=>{
   setTimeout(()=> document.getElementById('kw1').classList.add('in'), 200);
   setTimeout(()=> document.getElementById('kw2').classList.add('in'), 200);
   setTimeout(()=> document.getElementById('kwsub').classList.add('in'), 200);
+  setTimeout(()=> document.getElementById('herofoot').classList.add('in'), 200);
 });
 
 const io = new IntersectionObserver((entries)=>{
@@ -799,6 +938,26 @@ document.querySelectorAll('.reveal').forEach(el=> io.observe(el));
     cw = host.clientWidth; ch = host.clientHeight;
     cCam.aspect = cw/ch; cCam.updateProjectionMatrix();
     cRenderer.setSize(cw, ch);
+  });
+})();
+
+// nav active
+(function(){
+  const links=[...document.querySelectorAll('.nav-links a')];
+  const map={hero:'#hero',about:'#about',chariot:'#chariot',packaging:'#chariot',works:'#chariot',skills:'#skills',contact:'#contact'};
+  const sio=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) return;
+    links.forEach(a=>a.classList.toggle('on', a.getAttribute('href')===map[e.target.id])); }),{rootMargin:'-45% 0px -50% 0px'});
+  Object.keys(map).forEach(id=>{const el=document.getElementById(id); if(el) sio.observe(el);});
+})();
+// copy mail
+(function(){
+  const b=document.getElementById('copymail'); if(!b) return;
+  b.addEventListener('click', async ()=>{
+    const v='kimminsung336@gmail.com';
+    try{ await navigator.clipboard.writeText(v); }
+    catch(_){ const t=document.createElement('textarea'); t.value=v; document.body.appendChild(t); t.select(); try{document.execCommand('copy');}catch(e){} t.remove(); }
+    b.textContent='복사됨'; b.classList.add('done');
+    setTimeout(()=>{ b.textContent='주소 복사'; b.classList.remove('done'); },1800);
   });
 })();
 </script>
