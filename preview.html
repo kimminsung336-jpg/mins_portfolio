@@ -304,10 +304,12 @@
 
   /* about v2 */
   #cubestage{bottom:auto; height:100vh;}
-  #about::after{content:""; position:absolute; left:0; right:0; top:48vh; height:max(32vh,260px); z-index:2; pointer-events:none;
+  #about::after{content:""; position:absolute; left:0; right:0; top:55vh; height:max(30vh,240px); z-index:2; pointer-events:none;
     background:linear-gradient(180deg, rgba(42,26,20,0), #2A1A14 62%);}
-  #about{background:#2A1A14;} #about .about-inner{padding-bottom:20px;}
+  #about{background:#2A1A14;} #about .about-inner{padding-bottom:20px; min-height:calc(100vh - 200px); display:flex; flex-direction:column;}
+  #about .about-inner .profile{margin-top:auto;} #about .story{margin-bottom:120px;}
   #about .head{margin-top:0;}
+  #about .born{margin-top:14px; font-size:15px; color:#D8CFC4; font-variant-numeric:tabular-nums;}
   .process{list-style:none; margin-top:120px; display:grid; grid-template-columns:repeat(4,1fr); gap:20px; counter-reset:st;}
   .process li{counter-increment:st;}
   .process figure{position:relative; aspect-ratio:4/5; border-radius:10px; overflow:hidden; background:#3a2a22;
@@ -319,7 +321,7 @@
   .process b::before{content:counter(st); font-size:12px; letter-spacing:0; color:rgba(245,240,232,.45); font-variant-numeric:tabular-nums;}
   .process p{margin-top:8px; font-size:15px; line-height:1.65; color:#D8CFC4; max-width:28ch;}
   .profile{position:relative; z-index:3; margin-top:150px; border-top:1px solid rgba(245,240,232,0.15); padding:36px 0 0;
-    display:grid; grid-template-columns:1.1fr 1.2fr 1.6fr 1.3fr; gap:36px;}
+    display:grid; grid-template-columns:1fr 1.5fr 1.2fr; gap:36px;}
   .profile dt{font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); font-weight:600; margin-bottom:14px;}
   .profile dd{color:#D8CFC4; font-size:15px; line-height:1.75;}
   .profile dd strong{display:block; color:#F5F0E8; font-size:28px; font-weight:900; letter-spacing:-0.01em; line-height:1.2;}
@@ -446,18 +448,16 @@
 
   <div class="pad about-inner">
     <h2 class="head reveal">
-      <span class="mask"><span>벽돌로 지은</span></span>
-      <span class="mask"><span>비밀기지에서</span></span>
+      <span class="mask"><span>김민성</span></span>
     </h2>
+    <p class="born reveal">2004.09.23</p>
 
     <div class="story">
-      <p class="reveal">어릴 때 벽돌 조각을 쌓아 캠핑장을 만든 적이 있다. 도면도 없이 한 칸씩 올렸을 뿐인데, 다 짓고 보니 몇 사람이 들어가 앉을 자리가 생겨 있었다.</p>
-      <p class="reveal d1">요즘 작업도 순서는 크게 다르지 않다. 설정으로만 있던 캐릭터를 모델링하고, 뼈를 심고, 색을 입힌 다음 키링이나 디오라마처럼 손에 들 수 있는 물건으로 옮긴다.</p>
+      <p class="reveal d1">설정으로만 있던 캐릭터를 모델링하고, 뼈를 심고, 색을 입힌 다음 키링이나 디오라마처럼 손에 들 수 있는 물건으로 옮기는 작업을 주로 한다.</p>
     </div>
 
 
     <dl class="profile reveal">
-      <div><dt>Name</dt><dd><strong>김민성</strong>2004.09.23</dd></div>
       <div><dt>Role</dt><dd><span class="big">Visual Engineer</span><br>Package &amp; 3D Designer<br>Merchandising</dd></div>
       <div><dt>Experience</dt><dd><ul>
         <li><em>2026</em>벳큐어 쇼핑몰 홈페이지 제작</li>
